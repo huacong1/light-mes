@@ -16,6 +16,12 @@ Wip Transfer Item,在制品移转明细
 To Job Card,移转至加工单
 To Operation,移转至工序
 Scrap Qty,废品数量
+Subcontracting Service Price,委外单价
+Price Base,价格依据
+Subcontracting Step Price Item,委外阶梯价明细
+Base on qty,按数量
+Base on wieght,按重量
+Base on volume,按体积
 
 
 
