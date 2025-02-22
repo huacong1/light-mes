@@ -8,6 +8,10 @@ Service Price,委外单价
 Subcontracting Fee,累计委外加工费
 FG Item Code,成品物料号
 Wip Transfer,在制品移转
+Receive from Workshop,车间入库
+Send to Supplier,委外发料
+Receive from Supplier,委外入库
+Transfer between Supplier,委外供应商间移转
 From Supplier,发出方供应商
 To Supplier,接收方供应商
 Issuer,发出者
