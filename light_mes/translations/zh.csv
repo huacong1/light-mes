@@ -7,3 +7,23 @@ Invoiced Qty,已对账数量
 Service Price,委外单价
 Subcontracting Fee,累计委外加工费
 FG Item Code,成品物料号
+Wip Transfer,在制品移转
+From Supplier,发出方供应商
+To Supplier,接收方供应商
+Issuer,发出者
+Receiver,接收者
+Wip Transfer Item,在制品移转明细
+To Job Card,移转至加工单
+To Operation,移转至工序
+Scrap Qty,废品数量
+
+
+
+
+
+
+
+
+
+
+
