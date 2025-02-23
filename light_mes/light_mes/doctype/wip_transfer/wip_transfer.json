@@ -57,6 +57,7 @@
    "reqd": 1
   },
   {
+   "default": "Today",
    "fieldname": "date",
    "fieldtype": "Date",
    "label": "Date",
@@ -115,7 +116,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-02-22 18:08:13.060639",
+ "modified": "2025-02-23 17:44:03.298694",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Wip Transfer",

@@ -26,6 +26,7 @@ Subcontracting Step Price Item,委外阶梯价明细
 Base on qty,按数量
 Base on wieght,按重量
 Base on volume,按体积
+Row #{0}: Total sent quantity ({1}) cannot exceed WIP receipt quantity ({2}) of previous operation ({3}),第{0}行：发料总量({1})不能超过上工序在制品入库数量({2})(工序：{3})
 
 
 

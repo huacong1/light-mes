@@ -24,10 +24,16 @@ frappe.ui.form.on("Wip Transfer", {
 
 		// 设置明细表中加工单的过滤条件
 		frm.set_query("job_card", "wip_transfer_item", function(doc, cdt, cdn) {
+			let row = locals[cdt][cdn];
 			let filters = {
 				'docstatus': 0,  // 草稿状态
-				'company': doc.company
+				'company': doc.company,
 			};
+			
+			// 如果选择了工单，则限制工单
+			if (row.work_order) {
+				filters['work_order'] = row.work_order;
+			}
 			
 			// 如果是委外发料或入库，则限制供应商
 			if (doc.type === 'Send to Supplier' || doc.type === 'Receive from Supplier') {
@@ -38,6 +44,16 @@ frappe.ui.form.on("Wip Transfer", {
 				filters: filters
 			};
 		});
+	}
+});
+
+frappe.ui.form.on('Wip Transfer Item', {
+	// 当工单变化时，清空加工单
+	work_order: function(frm, cdt, cdn) {
+		let row = locals[cdt][cdn];
+		if (row.work_order) {
+			frappe.model.set_value(cdt, cdn, 'job_card', '');
+		}
 	}
 });
 

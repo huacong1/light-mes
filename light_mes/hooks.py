@@ -129,9 +129,11 @@ app_license = "mit"
 # ---------------
 # Override standard doctype classes
 
-# override_doctype_class = {
-# 	"ToDo": "custom_app.overrides.CustomToDo"
-# }
+override_doctype_class = {
+    "Job Card": "light_mes.light_mes.overrides.job_card.CustomJobCard",
+    "BOM": "light_mes.light_mes.overrides.bom.CustomBOM",
+    "Work Order": "light_mes.light_mes.overrides.work_order.CustomWorkOrder"
+}
 
 # Document Events
 # ---------------
@@ -173,11 +175,12 @@ app_license = "mit"
 
 # Overriding Methods
 # ------------------------------
-#
-# override_whitelisted_methods = {
-# 	"frappe.desk.doctype.event.event.get_events": "light_mes.event.get_events"
-# }
-#
+
+override_whitelisted_methods = {
+    "erpnext.manufacturing.doctype.work_order.work_order.make_job_card": 
+        "light_mes.light_mes.overrides.work_order.make_job_card"
+}
+
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
 # along with any modifications made in other Frappe apps
