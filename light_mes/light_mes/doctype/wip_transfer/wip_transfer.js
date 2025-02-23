@@ -1,8 +1,43 @@
 // Copyright (c) 2025, qiushike and contributors
 // For license information, please see license.txt
 
-// frappe.ui.form.on("Wip Transfer", {
-// 	refresh(frm) {
+frappe.ui.form.on("Wip Transfer", {
+	refresh(frm) {
+		// 设置供应商字段的过滤条件
+		frm.set_query("from_supplier", function() {
+			return {
+				query: "light_mes.light_mes.doctype.wip_transfer.wip_transfer.get_subcontracting_suppliers",
+				filters: {
+					"company": frm.doc.company
+				}
+			};
+		});
 
-// 	},
-// });
+		frm.set_query("to_supplier", function() {
+			return {
+				query: "light_mes.light_mes.doctype.wip_transfer.wip_transfer.get_subcontracting_suppliers",
+				filters: {
+					"company": frm.doc.company
+				}
+			};
+		});
+
+		// 设置明细表中加工单的过滤条件
+		frm.set_query("job_card", "wip_transfer_item", function(doc, cdt, cdn) {
+			let filters = {
+				'docstatus': 0,  // 草稿状态
+				'company': doc.company
+			};
+			
+			// 如果是委外发料或入库，则限制供应商
+			if (doc.type === 'Send to Supplier' || doc.type === 'Receive from Supplier') {
+				filters['custom_supplier'] = doc.type === 'Send to Supplier' ? doc.to_supplier : doc.from_supplier;
+			}
+			
+			return {
+				filters: filters
+			};
+		});
+	}
+});
+
