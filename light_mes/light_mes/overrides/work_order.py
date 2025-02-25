@@ -76,6 +76,7 @@ class CustomWorkOrder(WorkOrder):
                     "fixed_time",
                     # 添加自定义字段
                     "custom_is_subcontracting",
+                    "custom_enable_wip_receipt",
                     "custom_supplier",
                     "custom_service_price"
                 ],
