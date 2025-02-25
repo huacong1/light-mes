@@ -12,8 +12,8 @@ Receive from Workshop,车间入库
 Send to Supplier,委外发料
 Receive from Supplier,委外入库
 Transfer between Supplier,委外供应商间移转
-From Supplier,发出方供应商
-To Supplier,接收方供应商
+From Supplier,供应商
+To Supplier,供应商-调拨接收
 Issuer,发出者
 Receiver,接收者
 Wip Transfer Item,在制品移转明细

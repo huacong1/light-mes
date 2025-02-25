@@ -6,16 +6,16 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "naming_series",
   "company",
   "from_supplier",
-  "to_supplier",
   "column_break_kigp",
   "type",
   "issuer",
-  "receiver",
+  "to_supplier",
   "column_break_uolg",
-  "naming_series",
   "date",
+  "receiver",
   "is_return",
   "section_break_ouak",
   "wip_transfer_item",
@@ -64,12 +64,14 @@
    "reqd": 1
   },
   {
+   "depends_on": "eval:doc.type != 'Receive from Workshop'",
    "fieldname": "from_supplier",
    "fieldtype": "Link",
    "label": "From Supplier",
    "options": "Supplier"
   },
   {
+   "depends_on": "eval:doc.type == 'Transfer between Supplier'",
    "fieldname": "to_supplier",
    "fieldtype": "Link",
    "label": "To Supplier",
@@ -116,7 +118,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-02-23 17:44:03.298694",
+ "modified": "2025-02-25 15:41:32.206073",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Wip Transfer",

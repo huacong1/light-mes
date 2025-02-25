@@ -37,7 +37,7 @@ frappe.ui.form.on("Wip Transfer", {
 			
 			// 如果是委外发料或入库，则限制供应商
 			if (doc.type === 'Send to Supplier' || doc.type === 'Receive from Supplier') {
-				filters['custom_supplier'] = doc.type === 'Send to Supplier' ? doc.to_supplier : doc.from_supplier;
+				filters['custom_supplier'] = doc.from_supplier;
 			}
 			
 			return {
