@@ -9,6 +9,7 @@
   "naming_series",
   "company",
   "from_supplier",
+  "plant_floor",
   "column_break_kigp",
   "type",
   "issuer",
@@ -113,12 +114,18 @@
    "label": "Naming Series",
    "options": "MES-WIP.#####",
    "reqd": 1
+  },
+  {
+   "fieldname": "plant_floor",
+   "fieldtype": "Link",
+   "label": "Plant Floor",
+   "options": "Plant Floor"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-02-25 15:41:32.206073",
+ "modified": "2025-02-25 19:53:31.117936",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Wip Transfer",

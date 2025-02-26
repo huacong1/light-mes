@@ -40,6 +40,9 @@ frappe.ui.form.on("Wip Transfer", {
 				filters['custom_supplier'] = doc.from_supplier;
 			}
 			
+			// 添加车间过滤条件
+			filters['custom_plant_floor'] = doc.plant_floor;
+			
 			return {
 				filters: filters
 			};
