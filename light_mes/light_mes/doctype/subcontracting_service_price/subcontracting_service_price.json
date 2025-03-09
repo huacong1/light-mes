@@ -41,13 +41,15 @@
    "fieldname": "item_code",
    "fieldtype": "Link",
    "label": "Item Code",
-   "options": "Item"
+   "options": "Item",
+   "reqd": 1
   },
   {
    "fieldname": "operation",
    "fieldtype": "Link",
    "label": "Operation",
-   "options": "Operation"
+   "options": "Operation",
+   "reqd": 1
   },
   {
    "fieldname": "price_base",
@@ -83,7 +85,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-02-22 18:47:08.798440",
+ "modified": "2025-03-03 09:13:06.322038",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Subcontracting Service Price",

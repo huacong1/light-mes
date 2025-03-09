@@ -48,7 +48,10 @@ app_license = "mit"
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 doctype_js = {
-    "Work Order": "public/js/work_order.js"
+    "Work Order": "public/js/work_order.js",
+    "Job Card": "public/js/job_card.js",
+    "BOM": "public/js/bom.js",
+    "Purchase Invoice": "public/js/purchase_invoice.js"
 }
 
 # Svg Icons
@@ -135,20 +138,23 @@ doctype_js = {
 override_doctype_class = {
     "Job Card": "light_mes.light_mes.overrides.job_card.CustomJobCard",
     "BOM": "light_mes.light_mes.overrides.bom.CustomBOM",
-    "Work Order": "light_mes.light_mes.overrides.work_order.CustomWorkOrder"
+    "Work Order": "light_mes.light_mes.overrides.work_order.CustomWorkOrder",
+    "Stock Entry": "light_mes.light_mes.overrides.stock_entry.CustomStockEntry"
 }
 
 # Document Events
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+    "Purchase Invoice": {
+        "on_submit": "light_mes.light_mes.overrides.purchase_invoice.on_submit",
+        "on_cancel": "light_mes.light_mes.overrides.purchase_invoice.on_cancel"
+    },
+    "Stock Entry": {
+        "before_save": "light_mes.light_mes.overrides.stock_entry.before_save"
+    }
+}
 
 # Scheduled Tasks
 # ---------------
@@ -181,7 +187,9 @@ override_doctype_class = {
 
 override_whitelisted_methods = {
     "erpnext.manufacturing.doctype.work_order.work_order.make_job_card": 
-        "light_mes.light_mes.overrides.work_order.make_job_card"
+        "light_mes.light_mes.overrides.work_order.make_job_card",
+    "erpnext.manufacturing.doctype.work_order.work_order.make_work_order": 
+        "light_mes.light_mes.overrides.work_order.make_work_order"
 }
 
 # each overriding function accepts a `data` argument;
@@ -190,6 +198,9 @@ override_whitelisted_methods = {
 # override_doctype_dashboards = {
 # 	"Task": "light_mes.task.get_dashboard_data"
 # }
+override_doctype_dashboards = {
+	"Job Card": "light_mes.light_mes.overrides.job_card_dashboard.override_job_card_dashboard",
+}
 
 # exempt linked doctypes from being automatically cancelled
 #

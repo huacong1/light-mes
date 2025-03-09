@@ -1,16 +1,22 @@
+Light Mes Settings,轻Mes设置
 Is Subcontracting,是否委外
 Enable Wip Receipt,允许在制品入库
-Wip Qty,在制品入库数量
+Wip Qty,在制品入库良品数量
 Sent Qty,发出数量
+Quality Qty,良品数量
 Scrapped Qty,废品数量
-Invoiced Qty,已对账数量
+Invoiced Qty,已开票数量
 Service Price,委外单价
+Service Price With Tax,含税单价
 Subcontracting Fee,累计委外加工费
 FG Item Code,成品物料号
 Wip Transfer,在制品移转
+Wip Transfer Name,在制品移转单号
 Receive from Workshop,车间入库
 Send to Supplier,委外发料
 Receive from Supplier,委外入库
+Select Receive from Supplier,选择委外入库
+In Date,入库日期
 Transfer between Supplier,委外供应商间移转
 From Supplier,供应商
 To Supplier,供应商-调拨接收
@@ -27,17 +33,67 @@ Base on qty,按数量
 Base on wieght,按重量
 Base on volume,按体积
 Row #{0}: Total sent quantity ({1}) cannot exceed WIP receipt quantity ({2}) of previous operation ({3}),第{0}行：发料总量({1})不能超过上工序在制品入库数量({2})(工序：{3})
+"Row #{0}: Quality quantity ({1}) cannot exceed Total completed quantity ({2})",第{0}行：良品数量({1})不能超过完工数量({2})
+Row #{0}: In quantity ({1}) cannot exceed Work Order quantity ({2}),第{0}行：总数量({1})不能超过工单数量({2})
 Default Plant Floor,默认车间
-
-
-
-
-
-
-
-
-
-
+"The previous operation has not completed, please complete the previous operation first.",上一道工序未完工，请先完成上一道工序。
+"The first operation cannot be sent to a supplier.",第一道工序不能进行委外发料。
+"No issue transfer found for the job card.",没有找到对应的委外发料单。
+"A Subcontracting Service Price already exists for the same Company, Supplier, Item Code and Operation. Reference: {0}",已存在相同公司、供应商、物料号和工序的委外单价记录。参考：{0}
+From Date cannot be after To Date,开始日期不能晚于结束日期
+Row #{0}: Min Qty ({1}) must be less than Max Qty ({2}),第{0}行：最小数量({1})必须小于最大数量({2})
+Row #{0} and Row #{1}: Quantity ranges overlap. Max Qty ({2}) of Row #{0} must be less than Min Qty ({3}) of Row #{1},第{0}行和第{1}行：数量范围重叠。第{0}行的最大数量({2})必须小于第{1}行的最小数量({3})
+Set up subcontracting service prices for suppliers.,设置供应商的委外加工单价。
+Min Qty must be less than Max Qty in row {0},第{0}行：最小数量必须小于最大数量
+Min Qty must be equal to Max Qty of previous row,最小数量必须等于上一行的最大数量
+Max Qty must be equal to Min Qty of next row,最大数量必须等于下一行的最小数量
+Row #{0}: Min Qty ({1}) must be equal to Max Qty ({2}) of Row #{3},第{0}行：最小数量({1})必须等于第{3}行的最大数量({2})
+"No subcontracting price found for the selected item, operation and supplier.",未找到所选物料、工序和供应商的委外单价。
+Default Subcontract Processing Fee Account,默认委外加工费科目
+Tax Amount,税额
+Select multiple work orders,可选择多个生产工单
+Subcontracting In Date Range,委外入库日期范围
+"Search by WIP Transfer, Supplier, Work Order, Item",可按委外入库单号、供应商、生产工单、物料搜索
+Please select at least one item,请至少选择一行
+"Invoiced quantity cannot be negative for Work Order Operation {0}. Current: {1}, Change: {2}",工单工序 {0} 的已开票数量不能为负数。当前: {1}, 变更: {2}
+"Invoiced quantity cannot be negative for Wip Transfer Item {0}. Current: {1}, Change: {2}",委外入库明细 {0} 的已开票数量不能为负数。当前: {1}, 变更: {2}
+"Invoiced quantity cannot exceed quality quantity for Wip Transfer Item {0}. Invoiced: {1}, Quality: {2}",委外入库明细 {0} 的已开票数量不能超过良品数量。已开票: {1}, 良品: {2}
+Not Invoiced,未开票
+Partially Invoiced,部分开票
+Invoiced,已开票
+Select Receive from Workshop,选择车间入库
+Available Qty,可发料数量
+Add Items,添加项目
+"Search by Work Order, Item, Operation",可按工单、物料、工序搜索
+No items found,未找到项目
+Receive from Workshop Name,车间入库单号
+Current Operation,当前工序
+Next Operation,下一工序
+Is Partially Received,是否自动生成剩余数量的加工单
+Select Subcontracting Data,选择待委外发料数据
+Supplier Required,需要供应商
+Please select a supplier first before selecting subcontracting data.,请先选择供应商，然后再选择委外发料数据。
+Row #{0}: Total received quantity ({1}) and scrapped quantity ({2}) cannot exceed sent quantity ({3}),第{0}行：总入库良品数量({1})和废品数量({2})不能超过发料数量({3})
+Allow Over Issue,允许超发
+Row #{0}: Issue quantity ({1}) cannot exceed Job Card quantity ({2}). Please check 'Allow Over Issue' if you want to issue more.,第{0}行：发料数量({1})不能超过加工单数量({2})。如需超发，请勾选"允许超发"选项。
+Make Return,创建退货单
+Row #{0}: Original Wip Transfer Item is required for return,第{0}行：退货需要指定原始在制品移转明细
+Row #{0}: Return quantity ({1}) cannot exceed returnable quantity ({2}),第{0}行：退货数量({1})不能超过可退货数量({2})
+Row #{0}: Return scrap quantity ({1}) cannot exceed returnable scrap quantity ({2}),第{0}行：废品退货数量({1})不能超过可退废品数量({2})
+Return Against,退货对应单据
+Row #{0}: Scrap quantity cannot be returned,第{0}行：废品数量不能退货
+Sent Returned Qty,发出已退货数量
+Received Returned Qty,收到已退货数量
+"Returned quantity cannot be negative for Wip Transfer Item {0}. Current: {1}, Change: {2}","退货数量不能为负数。当前: {1}, 变更: {2}"
+"Row #{0}: For return document, quantity must be negative. Current: {1}",第{0}行：退货单的数量必须为负数。当前值: {1}
+"Row #{0}: For return document, scrap quantity must be zero. Current: {1}",第{0}行：退货单的废品数量必须为零。当前值: {1}
+"Row #{0}: For return document, total quantity must be negative. Current: {1}",第{0}行：退货单的总数量必须为负数。当前值: {1}
+Pending Invoice Qty,待开票数量
+All items have already been invoiced or no valid items selected,所有项目已开票或未选择有效项目
+Please select a supplier first.,请先选择供应商
+"Subcontracting Fee for Work Order {0}",工单 {0} 的委外加工费
+"Added Subcontracting Fee of {0} for Work Order {1}",已添加工单 {1} 的委外加工费 {0}
+"Default Subcontract Processing Fee Account not set for company {0}. Subcontracting fee will not be added.",公司 {0} 未设置默认委外加工费科目。委外加工费将不会被添加。
 
 
 

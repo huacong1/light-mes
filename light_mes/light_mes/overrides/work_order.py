@@ -5,9 +5,11 @@ from erpnext.manufacturing.doctype.work_order.work_order import (
     WorkOrder,
     validate_operation_data,
     split_qty_based_on_batch_size,
-    CapacityError
+    CapacityError,
+    make_work_order as erpnext_make_work_order
 )
 import json
+from light_mes.light_mes.doctype.subcontracting_service_price.subcontracting_service_price import get_subcontracting_price
 
 def create_job_card(work_order, row, enable_capacity_planning=False, auto_create=False):
     """重写创建加工单方法，增加自定义字段"""
@@ -34,7 +36,8 @@ def create_job_card(work_order, row, enable_capacity_planning=False, auto_create
             "custom_enable_wip_receipt": row.get("custom_enable_wip_receipt"),
             "custom_is_subcontracting": row.get("custom_is_subcontracting"),
             "custom_supplier": row.get("custom_supplier"),
-            "custom_service_price": row.get("custom_service_price")
+            "custom_service_price": row.get("custom_service_price"),
+            "custom_plant_floor": work_order.get("custom_plant_floor")
         }
     )
 
@@ -78,7 +81,9 @@ class CustomWorkOrder(WorkOrder):
                     "custom_is_subcontracting",
                     "custom_enable_wip_receipt",
                     "custom_supplier",
-                    "custom_service_price"
+                    "custom_service_price",
+                    "custom_tax_rate",  # 添加税率字段
+                    "custom_service_price_with_tax"  # 添加含税单价字段
                 ],
                 order_by="idx",
             )
@@ -112,6 +117,34 @@ class CustomWorkOrder(WorkOrder):
 
         self.set("operations", operations)
         self.calculate_time()
+        
+        # 计算委外单价
+        self.calculate_subcontracting_prices()
+
+    def calculate_subcontracting_prices(self):
+        """为所有工序计算委外单价"""
+        if not self.company or not self.production_item or not self.qty:
+            return
+            
+        for operation in self.operations:
+            # 如果工序有供应商，计算委外单价
+            if operation.custom_supplier:
+                price = get_subcontracting_price(
+                    company=self.company,
+                    supplier=operation.custom_supplier,
+                    qty=self.qty,  # 使用工单数量
+                    item_code=self.production_item,  # 使用工单物料
+                    operation=operation.operation
+                )
+                
+                # 更新工序的委外单价
+                operation.custom_service_price = price
+                
+                # 如果有税率，计算含税单价
+                if operation.custom_tax_rate:
+                    tax_rate = operation.custom_tax_rate / 100
+                    price_with_tax = flt(price * (1 + tax_rate))
+                    operation.custom_service_price_with_tax = price_with_tax
 
     def prepare_data_for_job_card(self, row, index, plan_days, enable_capacity_planning):
         """重写准备加工单数据的方法"""
@@ -135,6 +168,20 @@ class CustomWorkOrder(WorkOrder):
                 )
 
             row.db_update()
+
+    def calculate_total_subcontracting_fee(self):
+        """重新计算工单的累计委外加工费"""
+        total_fee = 0
+        
+        # 遍历所有工序明细
+        for operation in self.operations:
+            # 累加每个工序的委外加工费
+            if operation.custom_subcontracting_fee:
+                total_fee += operation.custom_subcontracting_fee
+        
+        # 更新工单的委外加工费字段
+        self.custom_subcontracting_fee = total_fee
+        
 
 @frappe.whitelist()
 def make_job_card(work_order, operations):
@@ -160,10 +207,58 @@ def make_job_card(work_order, operations):
                 "custom_enable_wip_receipt": operation_details.custom_enable_wip_receipt,
                 "custom_is_subcontracting": operation_details.custom_is_subcontracting,
                 "custom_supplier": operation_details.custom_supplier,
-                "custom_service_price": operation_details.custom_service_price
+                "custom_service_price": operation_details.custom_service_price,
+                "custom_plant_floor": work_order.custom_plant_floor
             })
         
         while qty > 0:
             qty = split_qty_based_on_batch_size(work_order, row, qty)
             if row.job_card_qty > 0:
                 create_job_card(work_order, row, auto_create=True) 
+
+
+@frappe.whitelist()
+def make_work_order(bom_no, item, qty=0, project=None, variant_items=None, use_multi_level_bom=None):
+    """
+    重写标准的make_work_order函数增加自动设置车间的功能
+    """
+    # 调用原始函数创建工单
+    wo_doc = erpnext_make_work_order(bom_no, item, qty, project, variant_items, use_multi_level_bom)
+    
+    # 从物料默认值表中获取默认车间
+    if item and wo_doc.company:
+        # 查询物料默认值表
+        item_defaults = frappe.get_all(
+            "Item Default",
+            filters={
+                "parent": item,
+                "company": wo_doc.company
+            },
+            fields=["custom_default_plant_floor"]
+        )
+        
+        # 如果找到默认车间，设置到工单中
+        if item_defaults and item_defaults[0].get("custom_default_plant_floor"):
+            wo_doc.custom_plant_floor = item_defaults[0].get("custom_default_plant_floor")
+            
+            # 如果车间有关联的仓库，也一并设置
+            if wo_doc.custom_plant_floor:
+                plant_floor = frappe.get_doc("Plant Floor", wo_doc.custom_plant_floor)
+                
+                # 设置在制品仓库
+                if plant_floor.warehouse:
+                    wo_doc.wip_warehouse = plant_floor.warehouse
+                
+                # 设置源仓库
+                if hasattr(plant_floor, 'custom_default_source_warehouse') and plant_floor.custom_default_source_warehouse:
+                    wo_doc.source_warehouse = plant_floor.custom_default_source_warehouse
+                
+                # 设置成品仓库
+                if hasattr(plant_floor, 'custom_default_finished_goods_warehouse') and plant_floor.custom_default_finished_goods_warehouse:
+                    wo_doc.fg_warehouse = plant_floor.custom_default_finished_goods_warehouse
+                
+                # 设置废料仓库
+                if hasattr(plant_floor, 'custom_default_scrap_warehouse') and plant_floor.custom_default_scrap_warehouse:
+                    wo_doc.scrap_warehouse = plant_floor.custom_default_scrap_warehouse
+    
+    return wo_doc

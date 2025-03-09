@@ -14,10 +14,13 @@
   "type",
   "issuer",
   "to_supplier",
+  "is_partially_received",
+  "allow_over_issue",
   "column_break_uolg",
   "date",
   "receiver",
   "is_return",
+  "return_against",
   "section_break_ouak",
   "wip_transfer_item",
   "section_break_mwhv",
@@ -53,6 +56,8 @@
   {
    "fieldname": "type",
    "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Type",
    "options": "Receive from Workshop\nSend to Supplier\nReceive from Supplier\nTransfer between Supplier",
    "reqd": 1
@@ -61,6 +66,7 @@
    "default": "Today",
    "fieldname": "date",
    "fieldtype": "Date",
+   "in_list_view": 1,
    "label": "Date",
    "reqd": 1
   },
@@ -68,6 +74,7 @@
    "depends_on": "eval:doc.type != 'Receive from Workshop'",
    "fieldname": "from_supplier",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "From Supplier",
    "options": "Supplier"
   },
@@ -96,7 +103,8 @@
    "default": "0",
    "fieldname": "is_return",
    "fieldtype": "Check",
-   "label": "Is Return"
+   "label": "Is Return",
+   "read_only": 1
   },
   {
    "fieldname": "section_break_ouak",
@@ -109,6 +117,7 @@
    "options": "Wip Transfer Item"
   },
   {
+   "default": "MES-WIP.#####",
    "fieldname": "naming_series",
    "fieldtype": "Select",
    "label": "Naming Series",
@@ -120,12 +129,34 @@
    "fieldtype": "Link",
    "label": "Plant Floor",
    "options": "Plant Floor"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.type == 'Receive from Supplier'",
+   "fieldname": "is_partially_received",
+   "fieldtype": "Check",
+   "label": "Is Partially Received"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.type == 'Send to Supplier'",
+   "fieldname": "allow_over_issue",
+   "fieldtype": "Check",
+   "label": "Allow Over Issue"
+  },
+  {
+   "depends_on": "eval:doc.is_return",
+   "fieldname": "return_against",
+   "fieldtype": "Link",
+   "label": "Return Against",
+   "options": "Wip Transfer",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-02-25 19:53:31.117936",
+ "modified": "2025-03-07 16:56:17.081384",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Wip Transfer",
@@ -133,6 +164,7 @@
  "owner": "Administrator",
  "permissions": [
   {
+   "cancel": 1,
    "create": 1,
    "delete": 1,
    "email": 1,
@@ -146,6 +178,7 @@
    "write": 1
   },
   {
+   "cancel": 1,
    "create": 1,
    "delete": 1,
    "email": 1,
@@ -159,6 +192,7 @@
    "write": 1
   },
   {
+   "cancel": 1,
    "create": 1,
    "delete": 1,
    "email": 1,

@@ -1,0 +1,112 @@
+frappe.ui.form.on('Job Card', {
+    refresh: function(frm) {
+        // 允许在制品入库的情况 - 需要已提交状态
+        if (frm.doc.docstatus === 1 && frm.doc.custom_enable_wip_receipt && frm.doc.custom_wip_qty < frm.doc.for_quantity) {
+            // 检查是否已经有在制品入库记录 - 使用link_doctype查询子表字段
+            frappe.call({
+                method: "frappe.client.get_list",
+                args: {
+                    doctype: "Wip Transfer",
+                    fields: ["name"],
+                    filters: [
+                        ["Wip Transfer Item", "job_card", "=", frm.doc.name],
+                        ["Wip Transfer", "docstatus", "=", 1],
+                        ["Wip Transfer", "type", "=", "Receive from Workshop"]
+                    ]
+                },
+                callback: function(r) {
+                    // 如果没有相关记录或记录数量不足，显示下推按钮
+                    let can_create = true;
+                    if (r.message && r.message.length > 0) {
+                        // 可以进一步检查已入库数量是否小于加工单数量
+                        // 这里简化处理，如果有记录且加工单完成数量已达到总数量，就不显示按钮
+                        if (frm.doc.completed_qty >= frm.doc.for_quantity) {
+                            can_create = false;
+                        }
+                    }
+                    
+                    if (can_create) {
+                        frm.add_custom_button(__('Receive from Workshop'), function() {
+                            create_wip_transfer(frm, "Receive from Workshop");
+                        }, __('Create'));
+                    }
+                }
+            });
+        }
+        
+        // 允许委外的情况 - 草稿状态即可
+        if (frm.doc.docstatus === 0 && frm.doc.custom_is_subcontracting === 1) {
+            // 首先获取工单工序的发料和入库数量
+            frappe.call({
+                method: "frappe.client.get",
+                args: {
+                    doctype: "Work Order Operation",
+                    parent: "Work Order",
+                    name: frm.doc.operation_id
+                },
+                callback: function(r) {
+                    if (r.message) {
+                        let operation = r.message;
+                        let sent_qty = operation.custom_sent_qty || 0;
+                        let received_qty = operation.custom_received_qty || 0;
+                        
+                        // 同时查询委外发料单和委外入库单
+                        frappe.call({
+                            method: "frappe.client.get_list",
+                            args: {
+                                doctype: "Wip Transfer",
+                                fields: ["name", "type"],
+                                filters: [
+                                    ["Wip Transfer Item", "job_card", "=", frm.doc.name],
+                                    ["Wip Transfer", "type", "in", ["Send to Supplier", "Receive from Supplier"]]
+                                ]
+                            },
+                            callback: function(r) {
+                                let has_send_to_supplier = false;
+                                let has_receive_from_supplier = false;
+                                
+                                // 检查是否已有委外发料单和委外入库单
+                                if (r.message && r.message.length > 0) {
+                                    r.message.forEach(function(doc) {
+                                        if (doc.type === "Send to Supplier") {
+                                            has_send_to_supplier = true;
+                                        } else if (doc.type === "Receive from Supplier") {
+                                            has_receive_from_supplier = true;
+                                        }
+                                    });
+                                }
+                                
+                                // 如果没有委外发料单，显示委外发料按钮
+                                if (!has_send_to_supplier) {
+                                    frm.add_custom_button(__('Send to Supplier'), function() {
+                                        create_wip_transfer(frm, "Send to Supplier");
+                                    }, __('Create'));
+                                }
+                                
+                                // 只有在满足以下条件时才显示委外入库按钮：
+                                // 1. 没有已存在的委外入库单
+                                // 2. 有发料数量且发料数量 > 入库数量
+                                if (!has_receive_from_supplier && sent_qty > 0 && sent_qty > received_qty) {
+                                    frm.add_custom_button(__('Subcontracting Receipt'), function() {
+                                        create_wip_transfer(frm, "Receive from Supplier");
+                                    }, __('Create'));
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+        }
+    }
+});
+
+// 创建在制品移转单的函数
+function create_wip_transfer(frm, transfer_type) {
+    frappe.model.open_mapped_doc({
+        method: "light_mes.light_mes.overrides.job_card.make_wip_transfer",
+        frm: frm,
+        args: {
+            transfer_type: transfer_type
+        }
+    });
+}

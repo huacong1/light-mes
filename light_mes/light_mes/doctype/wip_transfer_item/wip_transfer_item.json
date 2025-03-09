@@ -7,15 +7,22 @@
  "engine": "InnoDB",
  "field_order": [
   "job_card",
-  "column_break_srxl",
   "work_order",
-  "section_break_wznr",
+  "column_break_srxl",
   "operation",
+  "section_break_wznr",
   "qty",
   "scrap_qty",
+  "total_qty",
   "column_break_ifuo",
   "to_job_card",
-  "to_operation"
+  "to_operation",
+  "invoiced_qty",
+  "status",
+  "section_break_qjzf",
+  "operation_id",
+  "wip_transfer_item",
+  "returned_qty"
  ],
  "fields": [
   {
@@ -51,7 +58,7 @@
    "fieldname": "qty",
    "fieldtype": "Float",
    "in_list_view": 1,
-   "label": "Qty"
+   "label": "Quality Qty"
   },
   {
    "columns": 1,
@@ -89,12 +96,54 @@
   {
    "fieldname": "column_break_srxl",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total_qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Total Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "\nPartially Invoiced\nInvoiced",
+   "read_only": 1
+  },
+  {
+   "fieldname": "invoiced_qty",
+   "fieldtype": "Float",
+   "label": "Invoiced Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_qjzf",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fetch_from": "job_card.operation_id",
+   "fieldname": "operation_id",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Operation ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "wip_transfer_item",
+   "fieldtype": "Data",
+   "label": "Wip Transfer Item"
+  },
+  {
+   "fieldname": "returned_qty",
+   "fieldtype": "Float",
+   "label": "Returned Qty"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-02-26 23:21:13.172843",
+ "modified": "2025-03-07 11:53:21.739496",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Wip Transfer Item",
