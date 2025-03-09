@@ -94,6 +94,7 @@ Please select a supplier first.,请先选择供应商
 "Subcontracting Fee for Work Order {0}",工单 {0} 的委外加工费
 "Added Subcontracting Fee of {0} for Work Order {1}",已添加工单 {1} 的委外加工费 {0}
 "Default Subcontract Processing Fee Account not set for company {0}. Subcontracting fee will not be added.",公司 {0} 未设置默认委外加工费科目。委外加工费将不会被添加。
+"The Process Loss Qty has been set to the remaining available loss qty ({0})",制程损耗数量已设置为剩余可用损耗数量 ({0})
 
 
 
