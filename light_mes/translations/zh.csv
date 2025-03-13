@@ -1,4 +1,6 @@
 Light Mes Settings,轻Mes设置
+Light Mes,轻Mes
+Light MES,轻MES
 Is Subcontracting,是否委外
 Enable Wip Receipt,允许在制品入库
 Wip Qty,在制品入库良品数量
@@ -95,6 +97,35 @@ Please select a supplier first.,请先选择供应商
 "Added Subcontracting Fee of {0} for Work Order {1}",已添加工单 {1} 的委外加工费 {0}
 "Default Subcontract Processing Fee Account not set for company {0}. Subcontracting fee will not be added.",公司 {0} 未设置默认委外加工费科目。委外加工费将不会被添加。
 "The Process Loss Qty has been set to the remaining available loss qty ({0})",制程损耗数量已设置为剩余可用损耗数量 ({0})
-
-
-
+Enable Tracking Number,工序卡启用追踪号明细
+Tracking Number,追踪号
+Tracking Detail,追踪明细
+Tracking Details,追踪明细
+Enable tracking multiple tracking numbers in one job card,启用在工序卡添加含多个追踪号的子表
+Defect Code,不良项
+Defects,不良项
+Operation Assigned Employee,工序分派的员工
+Operation Assigned Defect Code,工序分派的不良项
+Dynamic Fields,动态字段
+"field name separated by comma, Dynamic fields in job card to collect operation data",以英文模式逗号分隔的字段（自定义），用于采集本工序实际工艺数据
+Rate Type,计价方式
+control how to calculate labor cost,控制人工委外成本计算方式
+By Hour,计时
+By Qty,计件
+Scan Tracking Number,扫追踪号
+Fetch Tracking Numbers,获取追踪号
+Fetch tracking number ready for this operation,获取本工序可报工追踪号
+Job Card Scan Input,扫码报工
+Select Tracking Numbers,选择追踪号
+Operation {0} not in work order {1},工序 {0} 不是工单 {1} 的有效工序
+"Operation {0} in work order {1} is first operation, please go to job card directly",工序 {0} 是工单 {1} 产生追踪号的首道工序，请直接到工序卡报工
+Add Tracking Numbers,添加追踪号
+Good Pieces Qty,良品数
+Update Job Card,确认报工
+Updating Job Card ...,确认报工...
+tracking number {0} is not valid,追踪号 {0} 不存在
+tracking number {0} operation {1} not current operation {2},追踪号 {0} 工序 {1} 与当前报工工序 {2} 不一致
+Scanned OK,扫码成功
+Duplicate Scan,重复扫码！
+Updated Job Card OK,报工数据已保存
+Enable Workstation Employee Group Link,启用工站与员工组关联

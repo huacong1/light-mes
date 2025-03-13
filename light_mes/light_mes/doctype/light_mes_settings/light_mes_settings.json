@@ -5,7 +5,10 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "tax_rate"
+  "tax_rate",
+  "column_break_tpnb",
+  "enable_tracking_number",
+  "enable_workstation_employee_group_link"
  ],
  "fields": [
   {
@@ -13,12 +16,29 @@
    "fieldtype": "Float",
    "label": "Tax Rate",
    "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_tpnb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "description": "Enable tracking multiple tracking numbers in one job card",
+   "fieldname": "enable_tracking_number",
+   "fieldtype": "Check",
+   "label": "Enable Tracking Number"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_workstation_employee_group_link",
+   "fieldtype": "Check",
+   "label": "Enable Workstation Employee Group Link"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-03-04 18:16:50.196809",
+ "modified": "2025-03-13 19:42:06.736496",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Light Mes Settings",

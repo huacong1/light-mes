@@ -1,0 +1,215 @@
+{
+ "actions": [],
+ "allow_copy": 1,
+ "creation": "2025-03-12 16:28:49.862669",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "work_order",
+  "production_item",
+  "employee",
+  "job_card",
+  "column_break_4",
+  "operation",
+  "dynamic_fields",
+  "workstation_type",
+  "workstation",
+  "for_quantity",
+  "section_break_hudj",
+  "tracking_number",
+  "section_break_fodd",
+  "fetch_tracking_numbers",
+  "tracking_details",
+  "section_break_gjee",
+  "completed_qty",
+  "column_break_imdj",
+  "defect_qty",
+  "section_break_13",
+  "actual_start_date",
+  "total_time_in_mins",
+  "column_break_15",
+  "actual_end_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "work_order",
+   "fieldtype": "Link",
+   "label": "Work Order",
+   "options": "Work Order"
+  },
+  {
+   "depends_on": "eval:doc.work_order",
+   "fetch_from": "work_order.production_item",
+   "fieldname": "production_item",
+   "fieldtype": "Link",
+   "label": "Production Item",
+   "options": "Item",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.work_order && doc.operation",
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Employee",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.work_order",
+   "fieldname": "operation",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Operation",
+   "options": "Operation"
+  },
+  {
+   "fieldname": "workstation_type",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Workstation Type",
+   "options": "Workstation Type"
+  },
+  {
+   "depends_on": "eval:doc.work_order",
+   "fieldname": "workstation",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Workstation",
+   "options": "Workstation"
+  },
+  {
+   "fieldname": "section_break_fodd",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.work_order&&doc.operation&&!doc.tracking_details.length",
+   "description": "Fetch tracking number ready for this operation",
+   "fieldname": "fetch_tracking_numbers",
+   "fieldtype": "Button",
+   "label": "Fetch Tracking Numbers"
+  },
+  {
+   "fieldname": "section_break_gjee",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_imdj",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "defect_qty",
+   "fieldtype": "Float",
+   "label": "Defect Qty"
+  },
+  {
+   "fieldname": "section_break_13",
+   "fieldtype": "Section Break",
+   "hide_border": 1
+  },
+  {
+   "fieldname": "actual_start_date",
+   "fieldtype": "Datetime",
+   "label": "Actual Start Date"
+  },
+  {
+   "fieldname": "total_time_in_mins",
+   "fieldtype": "Float",
+   "label": "Total Time in Mins"
+  },
+  {
+   "fieldname": "column_break_15",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "actual_end_date",
+   "fieldtype": "Datetime",
+   "label": "Actual End Date"
+  },
+  {
+   "fieldname": "job_card",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Job Card",
+   "options": "Job Card",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tracking_number",
+   "fieldtype": "Data",
+   "label": "Scan Tracking Number",
+   "options": "Barcode"
+  },
+  {
+   "fieldname": "tracking_details",
+   "fieldtype": "Table",
+   "label": "Tracking Details",
+   "options": "Tracking Detail"
+  },
+  {
+   "fetch_from": "operation.dynamic_fields",
+   "fieldname": "dynamic_fields",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Dynamic Fields",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "completed_qty",
+   "fieldtype": "Float",
+   "label": "Good Pieces Qty"
+  },
+  {
+   "fieldname": "section_break_hudj",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.job_card",
+   "fetch_from": "job_card.for_quantity",
+   "fieldname": "for_quantity",
+   "fieldtype": "Float",
+   "label": "Plan Qty"
+  }
+ ],
+ "hide_toolbar": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2025-03-13 17:33:27.478480",
+ "modified_by": "Administrator",
+ "module": "Light Mes",
+ "name": "Job Card Scan Input",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Manufacturing User",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Manufacturing Manager",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "operation"
+}

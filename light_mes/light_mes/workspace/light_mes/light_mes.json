@@ -1,0 +1,148 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"LHnHx7LRCo\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">\u8f7bMES</span>\",\"col\":12}},{\"id\":\"eobMAOMcnI\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Wip Transfer\",\"col\":3}},{\"id\":\"zeWrF7bBip\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"PVacnHvc6u\",\"type\":\"card\",\"data\":{\"card_name\":\"\u4e3b\u6570\u636e\",\"col\":4}},{\"id\":\"YgDKnqGnEa\",\"type\":\"card\",\"data\":{\"card_name\":\"\u4ea4\u6613\",\"col\":4}},{\"id\":\"E6yHvQ9tjL\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}}]",
+ "creation": "2025-03-12 13:59:22.296080",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Light MES",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Settings",
+   "link_count": 1,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Light Mes Settings",
+   "link_count": 0,
+   "link_to": "Light Mes Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u4e3b\u6570\u636e",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Defect Code",
+   "link_count": 0,
+   "link_to": "Defect Code",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u5de5\u5e8f",
+   "link_count": 0,
+   "link_to": "Operation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Tracking Number",
+   "link_count": 0,
+   "link_to": "Tracking Number",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u4ea4\u6613",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u5de5\u5e8f\u5361",
+   "link_count": 0,
+   "link_to": "Job Card",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u751f\u4ea7\u5de5\u5355",
+   "link_count": 0,
+   "link_to": "Work Order",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Job Card Scan Input",
+   "link_count": 0,
+   "link_to": "Job Card Scan Input",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2025-03-12 16:49:42.628639",
+ "modified_by": "fisher@abc.com",
+ "module": "Light Mes",
+ "name": "Light MES",
+ "number_cards": [],
+ "owner": "fisher@abc.com",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "Manufacturing User"
+  },
+  {
+   "role": "Manufacturing Manager"
+  },
+  {
+   "role": "Stock Manager"
+  },
+  {
+   "role": "Stock User"
+  }
+ ],
+ "sequence_id": 43.0,
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Wip Transfer",
+   "link_to": "Wip Transfer",
+   "stats_filter": "[]",
+   "type": "DocType"
+  }
+ ],
+ "title": "Light MES"
+}

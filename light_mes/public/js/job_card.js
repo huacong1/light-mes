@@ -1,5 +1,72 @@
 frappe.ui.form.on('Job Card', {
+    setup(frm){
+        frappe.call({
+			method: "light_mes.api.has_enable_workstation_employee_group_link",
+			callback: function (r) {
+				if (!r.exc && r.message) {
+                    frm.set_query("employee", "time_logs", () => {
+                        return {
+                            query: "light_mes.api.employee_query",
+                            filters: {"company": frm.doc.company}
+                        };
+                    });
+                    //表多选，直接只写表头字段名即可
+                    frm.set_query("employee", () => {
+                        return {
+                            query: "light_mes.api.employee_query",
+                            filters: {"company": frm.doc.company}
+                        };
+                    });
+                }  
+			},
+		});
+    },
+    workstation(frm){
+        frappe.call({
+			method: "light_mes.api.get_employee_list",
+			args: {	workstation: frm.doc.workstation },
+			callback: function (r) {
+				if (!r.exc) {
+					frappe.model.clear_table(frm.doc, "employee");
+                    frappe.run_serially([
+                        // 要先获取链接字段标题
+                        () => {
+                            r.message.forEach((d) => {
+                                frappe.utils.fetch_link_title("Employee", d.employee);
+                            })    
+                        },
+                        () => {
+                            r.message.forEach((d) => {
+                                let row = frappe.model.add_child(frm.doc, "Job Card Time Logs", "employee");
+                                frappe.model.set_value(row.doctype, row.name, "employee", d.employee);
+                                //row.employee = d.employee;    //这一句未触发显示链接字段标题字段                                
+                            });
+                            refresh_field("employee");
+                        },                        
+                    ]);            		
+				}
+			},
+		});
+    },
     refresh: function(frm) {
+        // 首工序尚无追踪号时，允许生成追踪号
+        if (frm.doc.docstatus === 0 && frm.doc.work_order){
+            frappe.call({
+                method: "light_mes.api.is_work_order_first_operation",                
+                args: {
+                    work_order: frm.doc.work_order,
+                    operation_id: frm.doc.operation_id
+                },
+                callback: function(r){
+                    if (r.message){
+                        frm.add_custom_button(__('Tracking Numbers'), function() {
+                            create_tracking_numbers(frm);
+                        }, __('Create'));
+                    }
+                }
+            });
+        }
+
         // 允许在制品入库的情况 - 需要已提交状态
         if (frm.doc.docstatus === 1 && frm.doc.custom_enable_wip_receipt && frm.doc.custom_wip_qty < frm.doc.for_quantity) {
             // 检查是否已经有在制品入库记录 - 使用link_doctype查询子表字段
@@ -97,6 +164,25 @@ frappe.ui.form.on('Job Card', {
                 }
             });
         }
+    },
+    generate_tracking_numbers: function(frm, qty){
+        frappe.call({
+            method: "light_mes.api.generate_tracking_numbers",
+            args: {
+                work_order: frm.doc.work_order,
+                count: qty
+            },
+            callback: function (r) {
+                tracking_number_list = r.message;
+                if (tracking_number_list && tracking_number_list.length) {
+                    for (let tracking_number of tracking_number_list) {
+                        let child = frm.add_child("tracking_details");
+                        child.tracking_number = tracking_number;
+                    }
+                    refresh_field("tracking_details");
+                }
+            },
+        });
     }
 });
 
@@ -109,4 +195,19 @@ function create_wip_transfer(frm, transfer_type) {
             transfer_type: transfer_type
         }
     });
+}
+
+function create_tracking_numbers(frm){
+    frappe.prompt(
+        {
+            fieldtype: "Int",
+            label: __("Quantity"),
+            fieldname: "qty",
+            default: frm.doc.for_quantity,
+        },
+        (data) => {
+            frm.events.generate_tracking_numbers(frm, data.qty);
+        },
+        __("Enter Value")
+    );
 }

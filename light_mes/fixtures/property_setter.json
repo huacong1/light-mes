@@ -1,0 +1,25 @@
+[
+    {
+       "name":"Employee Group Table-employee-ignore_user_permissions",      
+       "modified":"2025-02-25 19:44:47.902258",
+       "doctype_or_field":"DocField",
+       "doc_type":"Employee Group Table",
+       "field_name":"employee",
+       "property":"ignore_user_permissions",
+       "property_type":"Check",
+       "value":"1",
+       "doctype":"Property Setter"
+    },
+    {
+       "name":"Job Card Time Log-employee-ignore_user_permissions",
+       "modified":"2025-02-25 19:44:05.968294",
+       "modified_by":"fisher@abc.com",
+       "doctype_or_field":"DocField",
+       "doc_type":"Job Card Time Log",
+       "field_name":"employee",
+       "property":"ignore_user_permissions",
+       "property_type":"Check",
+       "value":"1",
+       "doctype":"Property Setter"
+    }
+ ]
