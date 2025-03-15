@@ -30,6 +30,20 @@ custom_fields = {
 			"name": "Job Card-tracking_details"
 		}
 	],
+	'enable_meter_per_roll': [
+		{
+			"doctype": "Custom Field",
+			"dt": "Work Order",
+			"fieldname": "meter_per_roll",
+			"fieldtype": "Int",
+			"insert_after": "produced_qty",
+			"depends_on": "eval:doc.stock_uom=='米'",
+			"read_only": 1,
+			"label": "Meter Per Roll",
+			"modified": "2025-03-15 22:12:02.049024",
+			"name": "Work Order-meter_per_roll"
+		}
+	],	
 	"enable_workstation_employee_group_link":[
 		{
 			"doctype": "Custom Field",
@@ -44,6 +58,7 @@ custom_fields = {
 		}
 	]
 }
+
 
 class LightMesSettings(Document):
 	def on_update(self):

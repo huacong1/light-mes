@@ -10,51 +10,159 @@ from erpnext.controllers.queries import employee_query as standard_employee_quer
 class JobCardScanInput(Document):
 	@frappe.whitelist()
 	def get_tracking_number(self):
-		work_order = frappe.db.get_value("Tracking Number", self.tracking_number, "work_order")
-		if not work_order:
-			frappe.throw(_("tracking number {0} is not valid").format(self.tracking_number))
+		"""
+		获取追踪号信息
+		"""
+
+		def get_next_operation_message(tracking_number):
+			"""
+			返回下个工序的出错消息，正常就不返回出错消息
+			"""
+			operations = self.get_tracking_number_next_operations(tracking_number)
+			if not operations:
+				return _("Tracking Number already completed")
+			elif self.operation and operations[0] != self.operation:
+				return _("Operation {0} mismatch").format(operations[0])
+			elif not self.operation:
+				self.operation = operations[0]
+
+		tracking_number = self.tracking_number
+		tracking_data = frappe.db.get_value("Tracking Number", 
+			tracking_number, ["work_order", "is_parent_tracking_number"]
+		)
+		if not tracking_data:
+			return (_("tracking number {0} is not valid").format(tracking_number))
+		else:
+			(work_order, is_parent_tracking_number) = tracking_data
 		if not self.work_order:					
 			self.work_order = work_order
+		# 设置一个可复用的工单单据			
+		self.set_work_order_doc()
 		# 追踪号不属于当前工单，则返回工单号	
 		if self.work_order != work_order:
-			return work_order
-		# 检查是否属性当前工序
+			return  _("Wrong Work order {0}").format(work_order)
+		# 检查是否属于当前工序
 		existing_operation = self.operation
-		self.get_work_order_next_operations()
-		if existing_operation and self.operation != existing_operation:
-			frappe.throw(_("tracking number {0} operation {1} not current operation {2}").format(
-				self.tracking_number, self.operation, existing_operation))		
-		self.append('tracking_details', {
-			"tracking_number": self.tracking_number
-		})
+		if is_parent_tracking_number:
+			child_tracking_numbers = frappe.get_all("Tracking Number", 
+				{
+					"parent_tracking_number": tracking_number
+				},
+				pluck="name"
+			)
+			for (i, child_tracking_number) in enumerate(child_tracking_numbers):
+				# 子追踪号属于同一个工单，同一个主追踪号，工序进度状态一样，获取下个工序只要执行一次
+				if not i:
+					msg = get_next_operation_message(child_tracking_number)
+					if msg:
+						return msg
+				self.append('tracking_details', {
+					"tracking_number": child_tracking_number,
+					"parent_tracking_number": tracking_number
+				})	
+		else:			
+			msg = get_next_operation_message(tracking_number)
+			if msg:
+				return msg
+			self.append('tracking_details', {
+				"tracking_number": tracking_number
+			})
+		self.set_completed_qty()
+
+	def set_completed_qty(self):
+		self.rolls = len(self.tracking_details)
+		self.completed_qty = self.rolls * self.conversion_factor
+
+	def set_work_order_doc(self):
+		if not getattr(self, "work_order_doc", None):
+			self.work_order_doc = frappe._dict()
+
 
 	@frappe.whitelist()
 	def get_work_order_next_operations(self):
 		"""
-		返回下一个或多个待完成工序
+		返回当前工单下一个或多个待完成工序
 		"""
 		if self.work_order:
 			work_order_doc = frappe.get_doc("Work Order", self.work_order)
+			self.conversion_factor = work_order_doc.get("meter_per_roll") or self.conversion_factor
 			operations = [] 
 			sequence_id = None
 			for row in work_order_doc.operations:
-				if sequence_id:
+				if not sequence_id:
+					if (row.completed_qty + row.process_loss_qty) < work_order_doc.qty:
+						operations.append(row.operation)
+						if not self.operation:
+							self.operation = row.operation
+						elif self.operation != row.operation:
+							work_order = self.work_order
+							self.work_order=""
+							frappe.throw(_(f"所选工单 {work_order} 当前工序 {row.operation} 与用户工序 {self.operation} 不匹配"))
+							return
+						operation_data = frappe.db.get_value("Operation", row.operation, 
+							["dynamic_fields", "tracking_type"])
+						if operation_data:
+							(self.dynamic_fields, self.tracking_type) = operation_data
+						job_card_data = frappe.db.get_value("Job Card", {
+							"operation_id": row.name,
+							"docstatus": 0
+						}, ["name", "for_quantity"])
+						if job_card_data:
+							(self.job_card, self.for_quantity) = job_card_data					
+						sequence_id = row.sequence_id
+				else:
 					if row.sequence_id == sequence_id:
 						operations.append(row.operation)
 					elif row.sequence_id > sequence_id:
 						break
-				elif (row.completed_qty + row.process_loss_qty) < work_order_doc.qty:
-					operations.append(row.operation)
-					self.operation = row.operation
-					self.dynamic_fields = frappe.db.get_value("Operation", row.operation, "dynamic_fields")
-					job_card_values = frappe.db.get_value("Job Card", {
-						"operation_id": row.name,
-						"docstatus": 0
-					}, ["name", "for_quantity"])
-					if job_card_values:
-						(self.job_card, self.for_quantity) = job_card_values					
-					sequence_id = row.sequence_id					
-					if not sequence_id:
+			self.set_completed_qty()
+
+			return operations
+
+	@frappe.whitelist()
+	def get_tracking_number_next_operations(self, tracking_number):
+		"""
+		返回追踪号子表中的追踪号下一个或多个待完成工序
+		"""
+		if self.work_order:						
+			last_sequence = frappe.get_all("Job Card", 
+				filters = {
+					"tracking_number": tracking_number,
+					"work_order": self.work_order,
+					"docstatus": ("<", 2)
+				},
+				order_by="sequence_id desc",
+				limit=1,
+				pluck="sequence_id"
+			)
+			last_sequence = 0 if not last_sequence else last_sequence[0]
+
+			if not self.work_order_doc:
+				self.work_order_doc = frappe.get_doc("Work Order", self.work_order)
+
+			self.conversion_factor = self.work_order_doc.get("meter_per_roll") or self.conversion_factor
+			operations = [] 
+			sequence_id = None
+			for row in self.work_order_doc.operations:				
+				if not sequence_id:
+					if row.sequence_id and row.sequence_id > last_sequence:
+						operations.append(row.operation)
+						#self.operation = row.operation
+						operation_data = frappe.db.get_value("Operation", row.operation, 
+							["dynamic_fields", "tracking_type"])
+						if operation_data:
+							(self.dynamic_fields, self.tracking_type) = operation_data
+						job_card_data = frappe.db.get_value("Job Card", {
+							"operation_id": row.name,
+							"docstatus": 0
+						}, ["name", "for_quantity"])
+						if job_card_data:
+							(self.job_card, self.for_quantity) = job_card_data					
+						sequence_id = row.sequence_id					
+				else:
+					if row.sequence_id == sequence_id:
+						operations.append(row.operation)
+					elif row.sequence_id > sequence_id:
 						break
 			return operations
 
@@ -71,12 +179,9 @@ class JobCardScanInput(Document):
 		for row in self.tracking_details:
 			job_card_doc.append("tracking_details", row)
 		if self.employee:
-			job_card_doc.append("employee", {
-				"employee": self.employee
-			})
-		job_card_doc.append("time_logs", {
-			"completed_qty": self.completed_qty
-		})
+			job_card_doc.append("employee", {"employee": self.employee})
+		job_card_doc.append("time_logs", {"completed_qty": self.completed_qty})
+		job_card_doc.for_quantity = self.completed_qty
 		job_card_doc.save()
 
 
@@ -125,6 +230,7 @@ def get_tracking_numbers(work_order, operation):
 
 		return data
 
+
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
 def defect_code_query(doctype, txt, searchfield, start, page_len, filters):
@@ -144,6 +250,7 @@ def defect_code_query(doctype, txt, searchfield, start, page_len, filters):
 	data = query.run()
 
 	return data
+
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs

@@ -8,6 +8,7 @@
   "tax_rate",
   "column_break_tpnb",
   "enable_tracking_number",
+  "enable_meter_per_roll",
   "enable_workstation_employee_group_link"
  ],
  "fields": [
@@ -33,12 +34,19 @@
    "fieldname": "enable_workstation_employee_group_link",
    "fieldtype": "Check",
    "label": "Enable Workstation Employee Group Link"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.enable_tracking_number",
+   "fieldname": "enable_meter_per_roll",
+   "fieldtype": "Check",
+   "label": "Enable Meter Per Roll"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-03-13 19:42:06.736496",
+ "modified": "2025-03-15 17:47:47.662956",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Light Mes Settings",

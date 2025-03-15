@@ -16,4 +16,49 @@ def job_card_before_insert(doc, method):
                     "parentfield": "employee",
                     "employee": emp[0]
                 }
-            )    
+            )
+
+def sync_employees_user_permission(doc, method):
+    """
+    删除或添加维护的员工对应的用户权限限制记录
+    """    
+
+    if doc.has_value_changed("employees"):
+        before_save = doc.get_doc_before_save()
+        old_employees = {r.employee for r in before_save.employees} if before_save else set()
+        new_employees = {r.employee for r in doc.employees}
+        employee_user_map = frappe._dict(frappe.get_all("Employee", 
+            filters = {
+                "name": ("in", old_employees.union(new_employees))
+            },
+            fields=["name", "user_id"],
+            as_list=1
+        ))
+        for employee in (new_employees - old_employees):
+            user = employee_user_map.get(employee)
+            if user:
+                frappe.get_doc({
+                    "doctype": "User Permission",
+                    "user": user,
+                    "allow": doc.doctype,
+                    "for_value": doc.name
+                }).insert(ignore_permissions=True, ignore_if_duplicate=True)
+        for employee in (old_employees - new_employees):
+            user = employee_user_map.get(employee)
+            if user:
+                frappe.db.delete("User Permission", {
+                    "user": user,
+                    "allow": doc.doctype,
+                    "for_value": doc.name
+                })
+
+def work_order_validate(doc, method):
+    if doc.has_value_changed("bom_no") and hasattr(doc, "meter_per_roll"):
+        meter = doc.qty if doc.stock_uom == "米" else 0
+        roll = 0
+        for row in doc.required_items:
+            if row.stock_uom == "卷":
+                roll = row.required_qty
+                break
+        if meter and roll:
+            doc.meter_per_roll = meter / roll

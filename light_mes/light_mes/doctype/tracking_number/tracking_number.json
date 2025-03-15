@@ -7,7 +7,11 @@
  "engine": "InnoDB",
  "field_order": [
   "tracking_number",
-  "work_order"
+  "work_order",
+  "column_break_gplp",
+  "parent_tracking_number",
+  "is_parent_tracking_number",
+  "child_count"
  ],
  "fields": [
   {
@@ -26,11 +30,35 @@
    "in_standard_filter": 1,
    "label": "Work Order",
    "options": "Work Order"
+  },
+  {
+   "fieldname": "column_break_gplp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "parent_tracking_number",
+   "fieldtype": "Data",
+   "label": "Parent Tracking Number"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:!doc.parent_tracking_number",
+   "fieldname": "is_parent_tracking_number",
+   "fieldtype": "Check",
+   "label": "Is Parent Tracking Number",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.is_parent_tracking_number",
+   "fieldname": "child_count",
+   "fieldtype": "Int",
+   "label": "Child Count",
+   "non_negative": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-03-12 18:24:32.916478",
+ "modified": "2025-03-14 15:03:06.943136",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Tracking Number",

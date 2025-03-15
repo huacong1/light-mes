@@ -124,8 +124,25 @@ Good Pieces Qty,良品数
 Update Job Card,确认报工
 Updating Job Card ...,确认报工...
 tracking number {0} is not valid,追踪号 {0} 不存在
-tracking number {0} operation {1} not current operation {2},追踪号 {0} 工序 {1} 与当前报工工序 {2} 不一致
+Operation {0} mismatch,工序 {0} 不匹配
 Scanned OK,扫码成功
 Duplicate Scan,重复扫码！
 Updated Job Card OK,报工数据已保存
 Enable Workstation Employee Group Link,启用工站与员工组关联
+Tracking Numbers,追踪号
+New Tracking Number,生成追踪号
+New Combined Tracking Number,生成合并追踪号
+Tracking Number Processing Type,追踪号处理类型
+Tracking number processing type to control whether to create or scan tracking number in job card,控制在工序卡中是创建追踪号还是扫码的追踪号处理方式
+Parent Tracking Number,上层追踪号(大卷)
+Is Parent Tracking Number,是上层追踪号
+Create Tracking Numbers,创建追踪号
+Print Tracking Numbers,打印追踪号
+Combine ID,合并序号
+Created combined tracking numbers OK,创建合并追踪号成功
+Created tracking numbers OK,创建追踪号成功
+Wrong Work order {0}, 工单号 {0} 不匹配
+Scan Failed,扫码出错了
+Meter Per Roll,每卷米数
+Enable Meter Per Roll,启用每卷米数
+Rolls,卷数

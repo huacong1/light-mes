@@ -34,8 +34,20 @@ doc_events = {
     "Stock Entry": {
         "before_save": "light_mes.light_mes.overrides.stock_entry.before_save"
     },
-    	"Job Card": {
+    "Job Card": {
 		"before_insert": "light_mes.doc_events.job_card_before_insert",		
+	},
+    "Operation": {
+		"validate": "light_mes.doc_events.sync_employees_user_permission",		
+	},
+    "Workstation": {
+		"validate": "light_mes.doc_events.sync_employees_user_permission",		
+	},
+    "Plant Floor": {
+		"validate": "light_mes.doc_events.sync_employees_user_permission",		
+	},
+    "Work Order": {
+		"validate": "light_mes.doc_events.work_order_validate",
 	}
 }
 

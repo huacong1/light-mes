@@ -1,6 +1,8 @@
 import frappe
 from frappe.desk.reportview import get_filters_cond
 from erpnext.controllers.queries import get_fields
+import json
+
 
 @frappe.whitelist()
 def has_enable_workstation_employee_group_link():
@@ -59,7 +61,10 @@ def generate_tracking_numbers(work_order, count=1):
     """
     count = int(count)
     current_tracking_number = frappe.db.get_value("Tracking Number",
-        {"work_order": work_order},
+        {
+            "work_order": work_order,
+            "is_parent_tracking_number": 0
+        },
         "max(name)"
     )
     start_number = 0 if not current_tracking_number else int(current_tracking_number[-3:])
@@ -75,6 +80,59 @@ def generate_tracking_numbers(work_order, count=1):
         tracking_numbers.append(doc.name)
 
     return tracking_numbers
+
+@frappe.whitelist()
+def generate_combined_tracking_numbers(work_order, tracking_details):
+    """
+    按合并序号生成合并后的追踪号,合并后的追踪号工单号-Lxxx,加一个L前缀以区别于
+    """
+    
+    tracking_details = json.loads(tracking_details)
+    tracking_details.sort(key=lambda row: row["combine_id"])
+
+    current_tracking_number = frappe.db.get_value("Tracking Number",
+        {
+            "work_order": work_order,
+            "is_parent_tracking_number": 1
+        },
+        "max(name)"
+    )
+    start_number = 0 if not current_tracking_number else int(current_tracking_number[-3:])
+    count = len(tracking_details)
+    if (start_number + count) > 1000:
+        frappe.throw(_("{0} over max allowed 1000").format((start_number + count)))
+    
+    current_combine_id = None
+    current_parent_tracking_number = None
+    for (i, row) in enumerate(tracking_details):        
+        if not row.get("combine_id"): continue
+        if row.get("combine_id") != current_combine_id:
+            current_combine_id = row.get("combine_id")
+            doc = frappe.get_doc({
+                "doctype": "Tracking Number",
+                "work_order": work_order,
+                "is_parent_tracking_number": 1,
+                # 工单与流水号之间的连接符由- 改为了 . , 以示两者的区别
+                "tracking_number": f"{work_order}.{str(start_number+i+1).zfill(3)}"
+            }).insert()
+            current_parent_tracking_number = doc.name
+            row["parent_tracking_number"] = current_parent_tracking_number
+            combined_tracking_numbers = []
+            for d in tracking_details[i:]:
+                if d.get('combine_id') == current_combine_id:
+                    combined_tracking_numbers.append(d.get('tracking_number'))
+                else:
+                    break
+            frappe.db.set_value("Tracking Number", 
+                {
+                    "name": ("in", combined_tracking_numbers)
+                }, 
+                "parent_tracking_number", doc.name
+            )
+        else:
+            row["parent_tracking_number"] = current_parent_tracking_number
+    
+    return tracking_details
 
 @frappe.whitelist()
 def is_work_order_first_operation(work_order, operation_id):

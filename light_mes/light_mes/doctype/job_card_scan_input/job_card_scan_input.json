@@ -13,19 +13,25 @@
   "job_card",
   "column_break_4",
   "operation",
+  "tracking_type",
   "dynamic_fields",
   "workstation_type",
   "workstation",
   "for_quantity",
   "section_break_hudj",
   "tracking_number",
+  "column_break_lbmy",
+  "create_tracking_numbers",
+  "print_tracking_numbers",
   "section_break_fodd",
   "fetch_tracking_numbers",
   "tracking_details",
   "section_break_gjee",
   "completed_qty",
+  "rolls",
   "column_break_imdj",
   "defect_qty",
+  "conversion_factor",
   "section_break_13",
   "actual_start_date",
   "total_time_in_mins",
@@ -91,6 +97,7 @@
    "description": "Fetch tracking number ready for this operation",
    "fieldname": "fetch_tracking_numbers",
    "fieldtype": "Button",
+   "hidden": 1,
    "label": "Fetch Tracking Numbers"
   },
   {
@@ -139,6 +146,7 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval: (!doc.tracking_number_processing_type || (doc.tracking_number_processing_type && doc.tracking_number_processing_type.includes('New Combined Tracking Number')))",
    "fieldname": "tracking_number",
    "fieldtype": "Data",
    "label": "Scan Tracking Number",
@@ -175,12 +183,49 @@
    "fieldname": "for_quantity",
    "fieldtype": "Float",
    "label": "Plan Qty"
+  },
+  {
+   "fieldname": "rolls",
+   "fieldtype": "Int",
+   "label": "Rolls",
+   "read_only": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "conversion_factor",
+   "fieldtype": "Float",
+   "hidden": 1,
+   "label": "Conversion Factor",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:(doc.tracking_type && (doc.tracking_type.includes('New Tracking Number') || (doc.tracking_details.length && doc.tracking_type.includes('New Combined Tracking Number'))))",
+   "fieldname": "create_tracking_numbers",
+   "fieldtype": "Button",
+   "label": "Create Tracking Numbers"
+  },
+  {
+   "depends_on": "eval:(doc.tracking_type && doc.tracking_details.length)",
+   "fieldname": "print_tracking_numbers",
+   "fieldtype": "Button",
+   "label": "Print Tracking Numbers"
+  },
+  {
+   "description": "Tracking Number Processing Type",
+   "fieldname": "tracking_type",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Tracking Type"
+  },
+  {
+   "fieldname": "column_break_lbmy",
+   "fieldtype": "Column Break"
   }
  ],
  "hide_toolbar": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-03-13 17:33:27.478480",
+ "modified": "2025-03-15 17:57:52.143494",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Job Card Scan Input",

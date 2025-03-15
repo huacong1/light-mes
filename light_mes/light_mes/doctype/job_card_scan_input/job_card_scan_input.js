@@ -2,6 +2,15 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Job Card Scan Input", {
+	onload(frm){
+		// 设置员工，工序，工站默认值，如果仅有一个值，隐藏字段
+		[
+			["Employee", "employee"],
+		 	["Operation", "operation"],
+			["Workstation", "workstation"]
+		].forEach(r => set_field_default_value(frm, r[0], r[1]));
+		// 是否不是生成追踪号的工序，直接隐藏工单号字段，即只支持扫追踪号模式
+	},
 	setup(frm){
 		frm.set_query("work_order", function () {
 			return {
@@ -41,7 +50,9 @@ frappe.ui.form.on("Job Card Scan Input", {
 			};		
 		})
 	},
+
 	work_order(frm){
+		frm.clear_table("tracking_details");
 		frm.call({
 			method: "get_work_order_next_operations",
 			doc: frm.doc,
@@ -62,11 +73,34 @@ frappe.ui.form.on("Job Card Scan Input", {
 						});
 					}
 				}
+				frm.trigger('show_dynamic_fields');
 			},
 		});
 	},
+
+	show_dynamic_fields(frm){
+		// 根据tracking type动态显示创建与打印追踪号按钮
+		const doc = frm.doc
+		if (
+			doc.tracking_type && (doc.tracking_type.includes('New Tracking Number') || 
+			doc.tracking_details.length && doc.tracking_type.includes('New Combined Tracking Number'))
+		) {
+			frm.set_df_property("create_tracking_numbers", "hidden", 0);			
+		}
+		if (doc.tracking_type && doc.tracking_details.length){
+			frm.set_df_property("print_tracking_numbers", "hidden", 0);			
+		}
+		if (
+			doc.tracking_type && (doc.tracking_type.includes('New Tracking Number') || 
+			doc.tracking_details.length && doc.tracking_type.includes('New Combined Tracking Number'))
+		){
+			hide_grid_columns(frm, ["combine_id"], "tracking_details", 0)
+		}
+	},
+
     refresh: function (frm) {
 		frm.disable_save();
+		frm.trigger('show_dynamic_fields');
 		frm.page.set_primary_action(__("Update Job Card"), () => {
 			let btn_primary = frm.page.btn_primary.get(0);
 			let freeze_message;
@@ -85,6 +119,7 @@ frappe.ui.form.on("Job Card Scan Input", {
 			});
 		});
     },
+
 	fetch_tracking_numbers(frm) {
         if (frm.doc.work_order && frm.doc.operation){
             show_fetch_tracking_numbers_dialog(frm);
@@ -95,7 +130,11 @@ frappe.ui.form.on("Job Card Scan Input", {
 		if (frm.doc.tracking_number && frm.doc.tracking_number.length>10){
 			let details = frm.doc.tracking_details;
 			let tracking_field = frm.get_field("tracking_number");
-			if (details.length && details.filter(r => r.tracking_number===frm.doc.tracking_number).length>0){
+			if (details.length && details.filter(
+					r => r.tracking_number===frm.doc.tracking_number ||
+						 r.parent_tracking_number===frm.doc.tracking_number
+				).length>0
+			){
 				tracking_field.set_description(__("Duplicate Scan"));
 				frm.set_value("tracking_number", "");
 			} else {
@@ -105,15 +144,83 @@ frappe.ui.form.on("Job Card Scan Input", {
 					callback: function (r) {
 						refresh_field("tracking_details");
 						frm.set_value("tracking_number", "");
-						if (!r.message){
-							tracking_field.set_description(__("Scanned OK"));
+						let msg;
+						if (r.exc){
+							msg = __("Scanned failed");
+						} else if (!r.message) {
+							msg = __("Scanned OK");
+						} else {
+							msg = r.message;
 						}
+						tracking_field.set_description(msg);
+						frm.trigger('show_dynamic_fields');
 					},
 				});
 			}						
 		}
 	},
+
+	create_tracking_numbers: function(frm, qty){
+		if (frm.doc.tracking_type == "New Tracking Number") {
+			frappe.prompt(
+				{
+					fieldtype: "Int",
+					label: __("Quantity"),
+					fieldname: "qty",
+					default: frm.doc.for_quantity || 6,
+				},
+				(data) => {
+					frappe.call({
+						method: "light_mes.api.generate_tracking_numbers",
+						args: {
+							work_order: frm.doc.work_order,
+							count: qty
+						},
+						callback: function (r) {
+							tracking_number_list = r.message;
+							if (tracking_number_list && tracking_number_list.length) {
+								for (let tracking_number of tracking_number_list) {
+									let child = frm.add_child("tracking_details");
+									child.tracking_number = tracking_number;
+								}
+								refresh_field("tracking_details");
+								frappe.show_alert(__("Created tracking numbers OK"));
+							}
+						},
+					});
+				},
+				__("Enter Value")
+			);			
+		} else if (frm.doc.tracking_type == "New Combined Tracking Number")  {
+			frappe.call({
+				method: "light_mes.api.generate_combined_tracking_numbers",
+				args: {
+					work_order: frm.doc.work_order,
+					tracking_details: frm.doc.tracking_details
+				},
+				callback: function (r) {
+					details = r.message;
+					if (details && details.length) {
+						// 刷新parent tracking number字段
+						for (let row of frm.doc.tracking_details){							
+							let matched_row = details.filter(r => r.tracking_number===row.tracking_number)
+							if (matched_row) row.parent_tracking_number = matched_row[0].parent_tracking_number
+						}
+						refresh_field("tracking_details");
+						frappe.show_alert(__("Created combined tracking numbers OK"));
+					}
+				},
+			});
+		}
+    }
 });
+
+frappe.ui.form.on("Tracking Detail", {
+	tracking_number(frm){
+		frm.set_value('rolls', frm.doc.tracking_details.length);
+		frm.set_value('completed_qty') = frm.doc.rolls * frm.doc.conversion_factor;
+	}
+})
 
 // 自定义对话框函数
 function show_fetch_tracking_numbers_dialog(frm) {	
@@ -260,4 +367,44 @@ function add_items_to_form(frm, selected_items, dialog) {
 	
 	// 刷新表格
 	frm.refresh_field(child_field);
+}
+
+function hide_grid_columns(frm, fields, table_field, hidden) {
+	let grid = frm.get_field(table_field).grid;
+	let changed = false
+
+	for (let field of fields) {
+		if (grid.fields_map[field].hidden !== hidden){
+			grid.fields_map[field].hidden = hidden;
+			changed = true;
+		}
+		//grid.fields_map[field].in_list_view = 0;
+	}
+	if (!changed){
+		return
+	}
+	
+	grid.visible_columns = undefined;
+	frappe.model.user_settings.remove(grid.frm.doctype, 'GridView');
+	grid.setup_visible_columns();
+	
+	grid.header_row.wrapper.remove();
+	delete grid.header_row;
+	grid.make_head();
+	grid.reset_grid();
+}
+
+function set_field_default_value(frm, doctype, field){
+	frappe.call({
+		method: "frappe.client.get_list",
+		args: {doctype: doctype},
+		callback: function(r){
+			let values = r.message;
+			if (values && values.length===1){
+				frm.set_value(field, values[0].name);
+				frm.set_df_property(field, "hidden", 1);
+				refresh_field(field);
+			}
+		}
+	})
 }

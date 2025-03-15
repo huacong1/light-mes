@@ -768,6 +768,19 @@
     },
     {
         "doctype": "Custom Field",
+        "dt": "Operation",
+        "fieldname": "tracking_type",
+        "fieldtype": "Select",
+        "options": "\nNew Tracking Number\nNew Combined Tracking Number",
+        "description": "Tracking number processing type to control whether to create or scan tracking number in job card",
+        "insert_after": "rate_type",
+        "label": "Tracking Number Processing Type",
+        "modified": "2025-03-14 17:47:44.562660",
+        "module": "Light Mes",
+        "name": "Operation-tracking_type"
+    },    
+    {
+        "doctype": "Custom Field",
         "dt": "Job Card",
         "fieldname": "dynamic_fields",
         "fieldtype": "Data",
@@ -779,5 +792,29 @@
         "modified": "2025-02-22 17:47:44.562660",
         "module": "Light Mes",
         "name": "Job Card-dynamic_fields"
+    },
+    {
+        "doctype": "Custom Field",
+        "dt": "Workstation",
+        "fieldname": "employees",
+        "fieldtype": "Table MultiSelect",
+        "options": "Operation Assigned Employee",
+        "insert_after": "workstation_group",
+        "label": "Employees",
+        "modified": "2025-05-15 17:47:44.562660",
+        "module": "Light Mes",
+        "name": "Workstation-employees"
+    },
+    {
+        "doctype": "Custom Field",
+        "dt": "Plant Floor",
+        "fieldname": "employees",
+        "fieldtype": "Table MultiSelect",
+        "options": "Operation Assigned Employee",
+        "insert_after": "company",
+        "label": "Employees",
+        "modified": "2025-03-15 17:47:44.562660",
+        "module": "Light Mes",
+        "name": "Plant Floor-employees"
     }
    ]   
