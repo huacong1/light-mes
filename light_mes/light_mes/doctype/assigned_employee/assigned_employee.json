@@ -12,19 +12,21 @@
   {
    "fieldname": "employee",
    "fieldtype": "Link",
+   "ignore_user_permissions": 1,
    "in_list_view": 1,
    "label": "Employee",
    "options": "Employee",
    "reqd": 1
   }
  ],
+ "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-03-12 13:23:43.783842",
+ "modified": "2025-03-18 09:42:58.104969",
  "modified_by": "Administrator",
  "module": "Light Mes",
- "name": "Operation Assigned Employee",
+ "name": "Assigned Employee",
  "owner": "Administrator",
  "permissions": [],
  "sort_field": "modified",

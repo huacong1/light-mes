@@ -104,7 +104,7 @@ Tracking Details,追踪明细
 Enable tracking multiple tracking numbers in one job card,启用在工序卡添加含多个追踪号的子表
 Defect Code,不良项
 Defects,不良项
-Operation Assigned Employee,工序分派的员工
+Assigned Employee,分派的员工
 Operation Assigned Defect Code,工序分派的不良项
 Dynamic Fields,动态字段
 "field name separated by comma, Dynamic fields in job card to collect operation data",以英文模式逗号分隔的字段（自定义），用于采集本工序实际工艺数据
@@ -146,3 +146,4 @@ Scan Failed,扫码出错了
 Meter Per Roll,每卷米数
 Enable Meter Per Roll,启用每卷米数
 Rolls,卷数
+Job Card By Employees,按小组报工

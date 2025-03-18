@@ -147,17 +147,17 @@ class JobCardScanInput(Document):
 				if not sequence_id:
 					if row.sequence_id and row.sequence_id > last_sequence:
 						operations.append(row.operation)
-						#self.operation = row.operation
-						operation_data = frappe.db.get_value("Operation", row.operation, 
-							["dynamic_fields", "tracking_type"])
-						if operation_data:
-							(self.dynamic_fields, self.tracking_type) = operation_data
-						job_card_data = frappe.db.get_value("Job Card", {
-							"operation_id": row.name,
-							"docstatus": 0
-						}, ["name", "for_quantity"])
-						if job_card_data:
-							(self.job_card, self.for_quantity) = job_card_data					
+						if not self.operation or self.operation == row.operation:
+							operation_data = frappe.db.get_value("Operation", row.operation, 
+								["dynamic_fields", "tracking_type"])
+							if operation_data:
+								(self.dynamic_fields, self.tracking_type) = operation_data
+							job_card_data = frappe.db.get_value("Job Card", {
+								"operation_id": row.name,
+								"docstatus": 0
+							}, ["name", "for_quantity"])
+							if job_card_data:
+								(self.job_card, self.for_quantity) = job_card_data					
 						sequence_id = row.sequence_id					
 				else:
 					if row.sequence_id == sequence_id:
@@ -178,7 +178,11 @@ class JobCardScanInput(Document):
 
 		for row in self.tracking_details:
 			job_card_doc.append("tracking_details", row)
-		if self.employee:
+		# 优先分组报工
+		if self.employees:
+			for row in self.employees:
+				job_card_doc.append("employee", {"employee": row.employee})	
+		elif self.employee:
 			job_card_doc.append("employee", {"employee": self.employee})
 		job_card_doc.append("time_logs", {"completed_qty": self.completed_qty})
 		job_card_doc.for_quantity = self.completed_qty
@@ -257,7 +261,7 @@ def defect_code_query(doctype, txt, searchfield, start, page_len, filters):
 def employee_query(doctype, txt, searchfield, start, page_len, filters):
 	operation = filters.pop("operation", "")
 
-	table = frappe.qb.DocType("Operation Assigned Employee")
+	table = frappe.qb.DocType("Assigned Employee")
 	
 	allowed_employees = frappe.qb.from_(table
 	).select(table.employee

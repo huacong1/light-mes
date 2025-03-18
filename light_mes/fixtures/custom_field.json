@@ -72,6 +72,30 @@
      "options": "Plant Floor"
     },
     {
+        "doctype": "Custom Field",
+        "dt": "Job Card",
+        "fieldname": "tracking_number",
+        "fieldtype": "Data",
+        "options": "Barcode",
+        "insert_after": "custom_plant_floor",
+        "label": "Scan Tracking Number",
+        "modified": "2025-03-18 21:56:43.423440",
+        "module": "Light Mes",
+        "name": "Job Card-tracking_number"
+    },
+    {
+        "doctype": "Custom Field",
+        "dt": "Job Card",
+        "fieldname": "tracking_details",
+        "fieldtype": "Table",
+        "insert_after": "tracking_number",
+        "label": "Tracking Details",
+        "modified": "2025-03-18 23:57:43.423440",
+        "module": "Light Mes",
+        "name": "Job Card-tracking_details",
+        "options": "Tracking Detail"
+    },           
+    {
      "doctype": "Custom Field",
      "dt": "Workstation",
      "fieldname": "custom_is_subcontracting",
@@ -722,7 +746,7 @@
         "dt": "Operation",
         "fieldname": "employees",
         "fieldtype": "Table MultiSelect",
-        "options": "Operation Assigned Employee",
+        "options": "Assigned Employee",
         "insert_after": "workstation",
         "label": "Employees",
         "modified": "2025-02-22 17:47:44.562660",
@@ -796,12 +820,24 @@
     {
         "doctype": "Custom Field",
         "dt": "Workstation",
+        "fieldname": "job_card_by_employees",
+        "fieldtype": "Check",        
+        "insert_after": "workstation_group",
+        "label": "Job Card By Employees",
+        "modified": "2025-03-18 17:47:44.562668",
+        "module": "Light Mes",
+        "name": "Workstation-job_card_by_employees"
+    },    
+    {
+        "doctype": "Custom Field",
+        "dt": "Workstation",
         "fieldname": "employees",
         "fieldtype": "Table MultiSelect",
-        "options": "Operation Assigned Employee",
-        "insert_after": "workstation_group",
+        "options": "Assigned Employee",
+        "mandatory_depends_on": "eval:doc.job_card_by_employees",
+        "insert_after": "job_card_by_employees",
         "label": "Employees",
-        "modified": "2025-05-15 17:47:44.562660",
+        "modified": "2025-03-18 17:47:44.562669",
         "module": "Light Mes",
         "name": "Workstation-employees"
     },
@@ -810,10 +846,10 @@
         "dt": "Plant Floor",
         "fieldname": "employees",
         "fieldtype": "Table MultiSelect",
-        "options": "Operation Assigned Employee",
+        "options": "Assigned Employee",
         "insert_after": "company",
         "label": "Employees",
-        "modified": "2025-03-15 17:47:44.562660",
+        "modified": "2025-03-18 17:47:44.562660",
         "module": "Light Mes",
         "name": "Plant Floor-employees"
     }

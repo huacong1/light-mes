@@ -10,6 +10,7 @@
   "work_order",
   "production_item",
   "employee",
+  "employees",
   "job_card",
   "column_break_4",
   "operation",
@@ -212,6 +213,7 @@
   },
   {
    "description": "Tracking Number Processing Type",
+   "fetch_from": "operation.tracking_type",
    "fieldname": "tracking_type",
    "fieldtype": "Data",
    "hidden": 1,
@@ -220,12 +222,20 @@
   {
    "fieldname": "column_break_lbmy",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "employees",
+   "fieldtype": "Table MultiSelect",
+   "hidden": 1,
+   "label": "Employees",
+   "options": "Assigned Employee",
+   "read_only": 1
   }
  ],
  "hide_toolbar": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-03-15 17:57:52.143494",
+ "modified": "2025-03-18 23:40:23.175663",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Job Card Scan Input",

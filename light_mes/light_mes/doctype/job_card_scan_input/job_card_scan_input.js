@@ -2,15 +2,6 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Job Card Scan Input", {
-	onload(frm){
-		// 设置员工，工序，工站默认值，如果仅有一个值，隐藏字段
-		[
-			["Employee", "employee"],
-		 	["Operation", "operation"],
-			["Workstation", "workstation"]
-		].forEach(r => set_field_default_value(frm, r[0], r[1]));
-		// 是否不是生成追踪号的工序，直接隐藏工单号字段，即只支持扫追踪号模式
-	},
 	setup(frm){
 		frm.set_query("work_order", function () {
 			return {
@@ -51,6 +42,16 @@ frappe.ui.form.on("Job Card Scan Input", {
 		})
 	},
 
+	onload(frm){
+		// 设置员工，工序，工站默认值，如果仅有一个值，隐藏字段
+		[
+			["Employee", "employee"],
+		 	["Operation", "operation"],
+			["Workstation", "workstation"]
+		].forEach(r => set_field_default_value(frm, r[0], r[1]));
+		// 是否不是生成追踪号的工序，直接隐藏工单号字段，即只支持扫追踪号模式
+	},
+
 	work_order(frm){
 		frm.clear_table("tracking_details");
 		frm.call({
@@ -78,14 +79,49 @@ frappe.ui.form.on("Job Card Scan Input", {
 		});
 	},
 
+	// 设置员工组
+	workstation(frm){
+		frappe.model.with_doc("Workstation", frm.doc.workstation)
+		.then((r) => {
+			if (r && r.job_card_by_employees){
+				frappe.model.clear_table(frm.doc, "employees");
+				frappe.run_serially([
+					// 要先获取链接字段标题
+					() => {
+						r.employees.forEach((d) => {
+							frappe.utils.fetch_link_title("Employee", d.employee);
+						})    
+					},
+					() => {
+						r.employees.forEach((d) => {
+							let row = frappe.model.add_child(frm.doc, "Assigned Employee", "employees");
+							frappe.model.set_value(row.doctype, row.name, "employee", d.employee);							                              
+						});
+						frm.set_df_property("employees","hidden", 0);
+						refresh_field("employees");						
+					},                        
+				]);            						
+			}
+		})
+	},
+
 	show_dynamic_fields(frm){
 		// 根据tracking type动态显示创建与打印追踪号按钮
 		const doc = frm.doc
+		if (doc.tracking_type && !doc.tracking_type.includes('New Tracking Number')){
+			frm.set_df_property("work_order", "hidden", 1);	
+		}
 		if (
 			doc.tracking_type && (doc.tracking_type.includes('New Tracking Number') || 
 			doc.tracking_details.length && doc.tracking_type.includes('New Combined Tracking Number'))
 		) {
-			frm.set_df_property("create_tracking_numbers", "hidden", 0);			
+			frm.set_df_property("create_tracking_numbers", "hidden", 0);
+			//frm.set_df_property('create_tracking_numbers', 'cssClass', 'btn-primary');
+			$(frm.fields_dict['create_tracking_numbers'].$input).addClass('btn-primary');
+        	frm.refresh_fields('create_tracking_numbers');
+			if (doc.tracking_type && doc.tracking_type.includes('New Tracking Number')){
+				frm.set_df_property("tracking_number", "hidden", 1);
+			}			
 		}
 		if (doc.tracking_type && doc.tracking_details.length){
 			frm.set_df_property("print_tracking_numbers", "hidden", 0);			
@@ -160,21 +196,21 @@ frappe.ui.form.on("Job Card Scan Input", {
 		}
 	},
 
-	create_tracking_numbers: function(frm, qty){
+	create_tracking_numbers: function(frm){
 		if (frm.doc.tracking_type == "New Tracking Number") {
 			frappe.prompt(
 				{
 					fieldtype: "Int",
 					label: __("Quantity"),
 					fieldname: "qty",
-					default: frm.doc.for_quantity || 6,
+					default: 6,
 				},
 				(data) => {
 					frappe.call({
 						method: "light_mes.api.generate_tracking_numbers",
 						args: {
 							work_order: frm.doc.work_order,
-							count: qty
+							count: data.qty
 						},
 						callback: function (r) {
 							tracking_number_list = r.message;
@@ -183,7 +219,9 @@ frappe.ui.form.on("Job Card Scan Input", {
 									let child = frm.add_child("tracking_details");
 									child.tracking_number = tracking_number;
 								}
-								refresh_field("tracking_details");
+								frm.set_value('rolls', tracking_number_list.length);
+								frm.refresh_fields();
+								//refresh_field("tracking_details");
 								frappe.show_alert(__("Created tracking numbers OK"));
 							}
 						},
@@ -212,7 +250,20 @@ frappe.ui.form.on("Job Card Scan Input", {
 				},
 			});
 		}
-    }
+    },
+
+	operation: function(frm){
+		frappe.db.get_value("Operation", frm.doc.operation,
+			"tracking_type",
+			(r) => {frm.set_value("tracking_type", r.tracking_type)}
+		);
+	},
+
+	rolls: function(frm){
+		if (frm.doc.rolls && frm.doc.conversion_factor){
+			frm.set_value("completed_qty", frm.doc.rolls * frm.doc.conversion_factor);
+		}
+	}
 });
 
 frappe.ui.form.on("Tracking Detail", {
@@ -402,6 +453,12 @@ function set_field_default_value(frm, doctype, field){
 			let values = r.message;
 			if (values && values.length===1){
 				frm.set_value(field, values[0].name);
+				if (field=="operation"){
+					frappe.db.get_value("Operation", frm.doc.operation,
+						"tracking_type",
+						(res) => {frm.set_value("tracking_type", res.tracking_type)}
+					);
+				}
 				frm.set_df_property(field, "hidden", 1);
 				refresh_field(field);
 			}

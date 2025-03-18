@@ -9,7 +9,8 @@
   "column_break_tpnb",
   "enable_tracking_number",
   "enable_meter_per_roll",
-  "enable_workstation_employee_group_link"
+  "enable_workstation_employee_group_link",
+  "enable_auto_consumption"
  ],
  "fields": [
   {
@@ -41,12 +42,19 @@
    "fieldname": "enable_meter_per_roll",
    "fieldtype": "Check",
    "label": "Enable Meter Per Roll"
+  },
+  {
+   "default": "0",
+   "description": "When issue to work order generate consumption automatically",
+   "fieldname": "enable_auto_consumption",
+   "fieldtype": "Check",
+   "label": "Enable Auto Consumption"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-03-15 17:47:47.662956",
+ "modified": "2025-03-17 07:38:46.983236",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Light Mes Settings",
