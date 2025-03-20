@@ -72,30 +72,6 @@
      "options": "Plant Floor"
     },
     {
-        "doctype": "Custom Field",
-        "dt": "Job Card",
-        "fieldname": "tracking_number",
-        "fieldtype": "Data",
-        "options": "Barcode",
-        "insert_after": "custom_plant_floor",
-        "label": "Scan Tracking Number",
-        "modified": "2025-03-18 21:56:43.423440",
-        "module": "Light Mes",
-        "name": "Job Card-tracking_number"
-    },
-    {
-        "doctype": "Custom Field",
-        "dt": "Job Card",
-        "fieldname": "tracking_details",
-        "fieldtype": "Table",
-        "insert_after": "tracking_number",
-        "label": "Tracking Details",
-        "modified": "2025-03-18 23:57:43.423440",
-        "module": "Light Mes",
-        "name": "Job Card-tracking_details",
-        "options": "Tracking Detail"
-    },           
-    {
      "doctype": "Custom Field",
      "dt": "Workstation",
      "fieldname": "custom_is_subcontracting",
@@ -744,12 +720,23 @@
     {
         "doctype": "Custom Field",
         "dt": "Operation",
+        "fieldname": "light_mes_section",
+        "fieldtype": "Section Break",
+        "insert_after": "description",
+        "label": "Light Mes",
+        "modified": "2025-03-20 17:47:44.562660",
+        "module": "Light Mes",
+        "name": "Operation-light_mes_section"
+    },    
+    {
+        "doctype": "Custom Field",
+        "dt": "Operation",
         "fieldname": "employees",
         "fieldtype": "Table MultiSelect",
         "options": "Assigned Employee",
-        "insert_after": "workstation",
+        "insert_after": "light_mes_section",
         "label": "Employees",
-        "modified": "2025-02-22 17:47:44.562660",
+        "modified": "2025-03-20 17:47:44.562660",
         "module": "Light Mes",
         "name": "Operation-employees"
     },
@@ -768,12 +755,23 @@
     {
         "doctype": "Custom Field",
         "dt": "Operation",
+        "fieldname": "light_mes_column_break",
+        "fieldtype": "Column Break",
+        "insert_after": "defects",
+        "label": "",
+        "modified": "2025-03-20 17:47:44.562660",
+        "module": "Light Mes",
+        "name": "Operation-light_mes_column_break"
+    },    
+    {
+        "doctype": "Custom Field",
+        "dt": "Operation",
         "fieldname": "dynamic_fields",
         "fieldtype": "Data",
         "description": "field name separated by comma, Dynamic fields in job card to collect operation data",
-        "insert_after": "defects",
+        "insert_after": "light_mes_column_break",
         "label": "Dynamic Fields",
-        "modified": "2025-02-22 17:47:44.562660",
+        "modified": "2025-03-20 17:47:44.562660",
         "module": "Light Mes",
         "name": "Operation-dynamic_fields"
     },

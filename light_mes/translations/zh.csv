@@ -147,3 +147,11 @@ Meter Per Roll,每卷米数
 Enable Meter Per Roll,启用每卷米数
 Rolls,卷数
 Job Card By Employees,按小组报工
+Item Custom Field,物料自定义字段
+Enable Item Attribute Value Field,启用属性值同步到物料主数据自定义字段
+copy item attribute value to the linked item custom field,复制多规格物料属性值到绑定的物料自定义字段
+Enable Auto Consumption,启用工单发料即耗用
+When issue to work order generate consumption automatically,工单发料自动生成工单耗用
+Invalid tracking number {0}: already completed or does not exist,无效追踪号 {0}，已完成或不存在
+Input tracking number length need to be at least 6,输入的追踪号长度最少5位
+Tracking Number Barcode,追踪号条码

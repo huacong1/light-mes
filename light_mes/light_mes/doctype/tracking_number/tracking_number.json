@@ -8,6 +8,7 @@
  "field_order": [
   "tracking_number",
   "work_order",
+  "tracking_number_barcode",
   "column_break_gplp",
   "parent_tracking_number",
   "is_parent_tracking_number",
@@ -20,6 +21,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Tracking Number",
+   "print_hide": 1,
    "reqd": 1,
    "unique": 1
   },
@@ -29,7 +31,8 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Work Order",
-   "options": "Work Order"
+   "options": "Work Order",
+   "print_hide": 1
   },
   {
    "fieldname": "column_break_gplp",
@@ -38,7 +41,8 @@
   {
    "fieldname": "parent_tracking_number",
    "fieldtype": "Data",
-   "label": "Parent Tracking Number"
+   "label": "Parent Tracking Number",
+   "print_hide": 1
   },
   {
    "default": "0",
@@ -46,6 +50,7 @@
    "fieldname": "is_parent_tracking_number",
    "fieldtype": "Check",
    "label": "Is Parent Tracking Number",
+   "print_hide": 1,
    "read_only": 1
   },
   {
@@ -53,12 +58,19 @@
    "fieldname": "child_count",
    "fieldtype": "Int",
    "label": "Child Count",
-   "non_negative": 1
+   "non_negative": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "tracking_number_barcode",
+   "fieldtype": "Barcode",
+   "label": "Tracking Number Barcode"
   }
  ],
+ "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-03-14 15:03:06.943136",
+ "modified": "2025-03-20 15:51:05.089464",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Tracking Number",

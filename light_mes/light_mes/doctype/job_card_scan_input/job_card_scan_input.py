@@ -11,7 +11,7 @@ class JobCardScanInput(Document):
 	@frappe.whitelist()
 	def get_tracking_number(self):
 		"""
-		获取追踪号信息
+		根据扫码或手输的至少最后5位追踪号获取追踪号信息
 		"""
 
 		def get_next_operation_message(tracking_number):
@@ -25,15 +25,40 @@ class JobCardScanInput(Document):
 				return _("Operation {0} mismatch").format(operations[0])
 			elif not self.operation:
 				self.operation = operations[0]
+		
+		dt_tracking_number = frappe.qb.DocType("Tracking Number")
+		dt_work_order = frappe.qb.DocType("Work Order")
+		
+		query = frappe.qb.from_(dt_tracking_number
+		).join(dt_work_order
+		).on(dt_tracking_number.work_order == dt_work_order.name
+		).select(
+			dt_tracking_number.name,
+			dt_tracking_number.work_order,
+			dt_tracking_number.is_parent_tracking_number,
+			dt_work_order.status
+		)
+		
+		valid_work_order_status = ["Submitted","Not Started","In Process"]
 
 		tracking_number = self.tracking_number
-		tracking_data = frappe.db.get_value("Tracking Number", 
-			tracking_number, ["work_order", "is_parent_tracking_number"]
-		)
-		if not tracking_data:
-			return (_("tracking number {0} is not valid").format(tracking_number))
+		input_length = len(tracking_number)
+		if input_length < 5:
+			return _("Input tracking number length need to be at least 6")
+		elif input_length < 10:
+			# 手工输入追踪号尾号
+			query = query.where(dt_tracking_number.tracking_number.like(f"%{tracking_number}"))
 		else:
-			(work_order, is_parent_tracking_number) = tracking_data
+			query = query.where(dt_tracking_number.tracking_number==tracking_number)
+
+		tracking_data = query.run(as_list=1)
+		if not tracking_data:
+			return (_("Tracking number {0} not exist").format(tracking_number))
+		else:
+			(tracking_number, work_order, is_parent_tracking_number, work_order_status) = tracking_data[0]
+			if work_order_status not in valid_work_order_status:
+				return (_("Tracking number {0} work order {1} in non active status {2}").format(
+					tracking_number, work_order, work_order_status))
 		if not self.work_order:					
 			self.work_order = work_order
 		# 设置一个可复用的工单单据			
@@ -126,11 +151,11 @@ class JobCardScanInput(Document):
 		"""
 		if self.work_order:						
 			last_sequence = frappe.get_all("Job Card", 
-				filters = {
-					"tracking_number": tracking_number,
-					"work_order": self.work_order,
-					"docstatus": ("<", 2)
-				},
+				filters = [
+					["Tracking Detail", "tracking_number", "=", tracking_number],
+					{"work_order": self.work_order},
+					{"docstatus": ("<", 2)}
+				],
 				order_by="sequence_id desc",
 				limit=1,
 				pluck="sequence_id"

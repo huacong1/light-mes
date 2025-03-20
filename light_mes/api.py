@@ -139,3 +139,10 @@ def is_work_order_first_operation(work_order, operation_id):
     work_order_doc = frappe.get_doc("Work Order", work_order)
     if work_order_doc.operations:
         return work_order_doc.operations[0].name == operation_id
+
+@frappe.whitelist()
+def generate_tracking_number_qr_code(tracking_number):
+    import json, hashlib
+    from erpnext_qrcode.qrcode_generator import generate_qr_code
+
+    return generate_qr_code(json.dumps(tracking_number))

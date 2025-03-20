@@ -62,3 +62,27 @@ def work_order_validate(doc, method):
                 break
         if meter and roll:
             doc.meter_per_roll = meter / roll
+
+def item_validate(doc, method):
+    """
+    将多规格物料的某个属性值回写到属性主数据设置的物料自定义字段
+    """
+    
+    if doc.variant_of:
+        custom_field = frappe.qb.DocType("Custom Field")
+        item_attribute =  frappe.qb.DocType("Item Attribute")
+        data = frappe.qb.from_(item_attribute
+        ).join(custom_field
+        ).on(custom_field.name == item_attribute.item_custom_field
+        ).where(
+            item_attribute.name.isin([r.attribute for r in doc.attributes])
+        ).select(
+            item_attribute.name,
+            custom_field.fieldname
+        ).run(as_list=1)
+        attribute_field_map = frappe._dict(data)
+        if attribute_field_map:
+            for row in doc.attributes:
+                field = attribute_field_map.get(row.attribute)
+                if field:
+                    doc.set(field, row.attribute_value)

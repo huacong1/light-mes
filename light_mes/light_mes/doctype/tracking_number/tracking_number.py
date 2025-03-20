@@ -6,4 +6,8 @@ from frappe.model.document import Document
 
 
 class TrackingNumber(Document):
-	pass
+	def before_insert(self):
+		self.tracking_number_barcode = self.tracking_number
+
+	def after_rename(self, olddn, newdn, merge=False):
+		self.db_set("tracking_number_barcode", newdn)		

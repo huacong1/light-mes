@@ -11,12 +11,23 @@ custom_fields = {
 		{
 			"doctype": "Custom Field",
 			"dt": "Job Card",
+			"fieldname": "tracking_section",
+			"fieldtype": "Section Break",
+			"insert_after": "process_loss_qty",
+			"label": "Tracking Details",
+			"modified": "2025-03-20 22:12:02.049024",
+			"name": "Job Card-tracking_section"
+		},		
+		{
+			"doctype": "Custom Field",
+			"dt": "Job Card",
 			"fieldname": "tracking_number",
 			"fieldtype": "Data",
-			"insert_after": "employee",
+			"options": "Barcode",
+			"insert_after": "tracking_section",
 			"label": "Scan Tracking Number",
-			"modified": "2025-03-12 22:12:02.049024",
-			"name": "Job Card-scan_tracking_number"
+			"modified": "2025-03-20 22:12:02.049024",
+			"name": "Job Card-tracking_number"
 		},
 		{
 			"doctype": "Custom Field",
@@ -24,9 +35,9 @@ custom_fields = {
 			"fieldname": "tracking_details",
 			"fieldtype": "Table",
 			"options": "Tracking Detail",
-			"insert_after": "scan_tracking_number",
+			"insert_after": "tracking_number",
 			"label": "Tracking Details",
-			"modified": "2025-03-12 22:12:02.049024",
+			"modified": "2025-03-20 22:12:02.049024",
 			"name": "Job Card-tracking_details"
 		}
 	],
@@ -55,6 +66,19 @@ custom_fields = {
 			"label": "Workstation",
 			"modified": "2025-03-11 22:15:02.049023",
 			"name": "Employee Group-workstation"
+		}
+	],
+	"enable_item_attribute_value_field": [
+		{
+			"doctype": "Custom Field",
+			"dt": "Item Attribute",
+			"fieldname": "item_custom_field",
+			"fieldtype": "Link",
+			"options": "Custom Field",
+			"insert_after": "numeric_values",
+			"label": "Item Custom Field",
+			"modified": "2025-03-19 22:15:02.049023",
+			"name": "Item Attribute-item_custom_field"
 		}
 	]
 }

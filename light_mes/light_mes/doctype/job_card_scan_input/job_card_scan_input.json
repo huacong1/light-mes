@@ -183,6 +183,7 @@
    "fetch_from": "job_card.for_quantity",
    "fieldname": "for_quantity",
    "fieldtype": "Float",
+   "hidden": 1,
    "label": "Plan Qty"
   },
   {
@@ -235,7 +236,7 @@
  "hide_toolbar": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-03-18 23:40:23.175663",
+ "modified": "2025-03-20 10:30:35.893603",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Job Card Scan Input",

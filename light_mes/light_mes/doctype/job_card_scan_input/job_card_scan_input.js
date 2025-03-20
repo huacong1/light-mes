@@ -163,7 +163,7 @@ frappe.ui.form.on("Job Card Scan Input", {
 	},
 
     tracking_number: function (frm) {
-		if (frm.doc.tracking_number && frm.doc.tracking_number.length>10){
+		if (frm.doc.tracking_number && frm.doc.tracking_number.length>4){
 			let details = frm.doc.tracking_details;
 			let tracking_field = frm.get_field("tracking_number");
 			if (details.length && details.filter(
@@ -251,6 +251,35 @@ frappe.ui.form.on("Job Card Scan Input", {
 			});
 		}
     },
+
+	print_tracking_numbers: function(frm){
+		const doctype = "Tracking Number";
+		const names=JSON.stringify(frm.doc.tracking_details.map(r=>r.tracking_number));
+		const print_format = "追踪号标签";
+		const pdf_options = JSON.stringify({
+			"page-height": "82mm",
+			"page-width": "60mm",
+		});
+		const w = window.open(
+			"/api/method/frappe.utils.print_format.download_multi_pdf?" +
+				"doctype=" +
+				encodeURIComponent(doctype) +
+				"&name=" +
+				encodeURIComponent(names) +
+				"&format=" +
+				encodeURIComponent(print_format) +
+				"&no_letterhead=1" +
+				//(with_letterhead ? "0" : "1") +
+				"&letterhead=" +
+				encodeURIComponent("") +
+				"&options=" +
+				encodeURIComponent(pdf_options)
+		);
+
+		if (!w) {
+			frappe.msgprint(__("Please enable pop-ups"));
+		}
+	},
 
 	operation: function(frm){
 		frappe.db.get_value("Operation", frm.doc.operation,

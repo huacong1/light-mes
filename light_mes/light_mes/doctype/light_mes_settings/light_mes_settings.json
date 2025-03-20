@@ -5,12 +5,14 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "tax_rate",
-  "column_break_tpnb",
   "enable_tracking_number",
-  "enable_meter_per_roll",
   "enable_workstation_employee_group_link",
-  "enable_auto_consumption"
+  "enable_item_attribute_value_field",
+  "column_break_tpnb",
+  "enable_meter_per_roll",
+  "enable_auto_consumption",
+  "section_break_xoek",
+  "tax_rate"
  ],
  "fields": [
   {
@@ -49,12 +51,23 @@
    "fieldname": "enable_auto_consumption",
    "fieldtype": "Check",
    "label": "Enable Auto Consumption"
+  },
+  {
+   "default": "0",
+   "description": "copy item attribute value to the linked item custom field",
+   "fieldname": "enable_item_attribute_value_field",
+   "fieldtype": "Check",
+   "label": "Enable Item Attribute Value Field"
+  },
+  {
+   "fieldname": "section_break_xoek",
+   "fieldtype": "Section Break"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-03-17 07:38:46.983236",
+ "modified": "2025-03-19 08:19:53.072657",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Light Mes Settings",

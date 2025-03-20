@@ -7,11 +7,16 @@ app_license = "mit"
 
 
 doctype_js = {
-    "Work Order": "public/js/work_order.js",
-    "Job Card": "public/js/job_card.js",
-    "Employee Group" : "public/js/employee_group.js",
     "BOM": "public/js/bom.js",
-    "Purchase Invoice": "public/js/purchase_invoice.js"
+    "Employee Group" : "public/js/employee_group.js",
+    "Item Attribute" : "public/js/item_attribute.js",
+    "Job Card": "public/js/job_card.js",
+    "Purchase Invoice": "public/js/purchase_invoice.js",
+    "Work Order": "public/js/work_order.js",
+}
+
+doctype_list_js = {
+    "Job Card": "public/js/job_card_list.js",
 }
 
 
@@ -27,27 +32,30 @@ override_doctype_class = {
 # Hook on document methods and events
 
 doc_events = {
-    "Purchase Invoice": {
-        "on_submit": "light_mes.light_mes.overrides.purchase_invoice.on_submit",
-        "on_cancel": "light_mes.light_mes.overrides.purchase_invoice.on_cancel"
-    },
-    "Stock Entry": {
-        "before_save": "light_mes.light_mes.overrides.stock_entry.before_save"
-    },
+    "Item": {
+ 		"validate": "light_mes.doc_events.item_validate"
+	},
     "Job Card": {
 		"before_insert": "light_mes.doc_events.job_card_before_insert",		
 	},
     "Operation": {
 		"validate": "light_mes.doc_events.sync_employees_user_permission",		
 	},
-    "Workstation": {
-		"validate": "light_mes.doc_events.sync_employees_user_permission",		
-	},
     "Plant Floor": {
 		"validate": "light_mes.doc_events.sync_employees_user_permission",		
 	},
+    "Purchase Invoice": {
+        "on_submit": "light_mes.light_mes.overrides.purchase_invoice.on_submit",
+        "on_cancel": "light_mes.light_mes.overrides.purchase_invoice.on_cancel"
+    },    
+    "Stock Entry": {
+        "before_save": "light_mes.light_mes.overrides.stock_entry.before_save"
+    },
     "Work Order": {
 		"validate": "light_mes.doc_events.work_order_validate",
+	},
+    "Workstation": {
+		"validate": "light_mes.doc_events.sync_employees_user_permission",		
 	}
 }
 
