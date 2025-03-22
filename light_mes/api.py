@@ -84,11 +84,16 @@ def generate_tracking_numbers(work_order, count=1):
 @frappe.whitelist()
 def generate_combined_tracking_numbers(work_order, tracking_details):
     """
-    按合并序号生成合并后的追踪号,合并后的追踪号工单号-Lxxx,加一个L前缀以区别于
+    为尚未生成拼卷号，新扫描的2或3个的分条卷生成拼卷追踪号,
+    合并后的追踪号工单号-Lxxx,加一个L前缀以区别于
     """
     
     tracking_details = json.loads(tracking_details)
-    tracking_details.sort(key=lambda row: row["combine_id"])
+    child_numbers = {
+        r.get("tracking_number") for r in tracking_details if not r.get("parent_tracking_number")
+    }
+    if len(child_numbers)>3 or len(child_numbers)<2:
+        frappe.throw("仅限两卷或三卷拼成一卷")
 
     current_tracking_number = frappe.db.get_value("Tracking Number",
         {
@@ -98,40 +103,28 @@ def generate_combined_tracking_numbers(work_order, tracking_details):
         "max(name)"
     )
     start_number = 0 if not current_tracking_number else int(current_tracking_number[-3:])
-    count = len(tracking_details)
-    if (start_number + count) > 1000:
+    
+    if (start_number + 1) > 1000:
         frappe.throw(_("{0} over max allowed 1000").format((start_number + count)))
+
+    doc = frappe.get_doc({
+        "doctype": "Tracking Number",
+        "work_order": work_order,
+        "is_parent_tracking_number": 1,
+        # 工单与流水号之间的连接符由- 改为了 . , 以示两者的区别
+        "tracking_number": f"{work_order}.{str(start_number+1).zfill(3)}"
+    }).insert()
     
-    current_combine_id = None
-    current_parent_tracking_number = None
-    for (i, row) in enumerate(tracking_details):        
-        if not row.get("combine_id"): continue
-        if row.get("combine_id") != current_combine_id:
-            current_combine_id = row.get("combine_id")
-            doc = frappe.get_doc({
-                "doctype": "Tracking Number",
-                "work_order": work_order,
-                "is_parent_tracking_number": 1,
-                # 工单与流水号之间的连接符由- 改为了 . , 以示两者的区别
-                "tracking_number": f"{work_order}.{str(start_number+i+1).zfill(3)}"
-            }).insert()
-            current_parent_tracking_number = doc.name
-            row["parent_tracking_number"] = current_parent_tracking_number
-            combined_tracking_numbers = []
-            for d in tracking_details[i:]:
-                if d.get('combine_id') == current_combine_id:
-                    combined_tracking_numbers.append(d.get('tracking_number'))
-                else:
-                    break
-            frappe.db.set_value("Tracking Number", 
-                {
-                    "name": ("in", combined_tracking_numbers)
-                }, 
-                "parent_tracking_number", doc.name
-            )
-        else:
-            row["parent_tracking_number"] = current_parent_tracking_number
-    
+    frappe.db.set_value("Tracking Number", 
+        {
+            "name": ("in", child_numbers)
+        }, 
+        "parent_tracking_number", doc.name
+    )
+    for row in tracking_details:        
+        if not row.get("parent_tracking_number"):
+            row["parent_tracking_number"] = doc.name
+            
     return tracking_details
 
 @frappe.whitelist()
@@ -146,3 +139,15 @@ def generate_tracking_number_qr_code(tracking_number):
     from erpnext_qrcode.qrcode_generator import generate_qr_code
 
     return generate_qr_code(json.dumps(tracking_number))
+
+@frappe.whitelist()
+def get_child_tracking_number_str(tracking_number):
+    child_trackings = frappe.get_all("Tracking Number",
+        filters = {
+            "parent_tracking_number": tracking_number
+        }, 
+        pluck="name"
+    )
+    tracking_number_str = ";".join(d[-3:] for d in child_trackings)
+    
+    return tracking_number_str

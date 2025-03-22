@@ -253,8 +253,23 @@ frappe.ui.form.on("Job Card Scan Input", {
     },
 
 	print_tracking_numbers: function(frm){
+		// 根据工序不同，需打印分条卷或拼卷标签
+		let names = frm.doc.tracking_details.map(r=>r.tracking_number)
+		if (frm.doc.tracking_type && frm.doc.tracking_type.includes('New Combined Tracking Number')){
+			names = frm.doc.tracking_details.map(r=>r.parent_tracking_number);
+			let unique_names = [];
+			let seen = new Set(); // 使用 Set 来高效跟踪已存在的名称
+			
+			for (let name of names) {
+			  if (!seen.has(name)) { // 检查名称是否已存在于 Set 中
+				unique_names.push(name);
+				seen.add(name); // 将新名称添加到 Set 中
+			  }
+			}
+			names = unique_names;
+		} 
 		const doctype = "Tracking Number";
-		const names=JSON.stringify(frm.doc.tracking_details.map(r=>r.tracking_number));
+		names=JSON.stringify(names);
 		const print_format = "追踪号标签";
 		const pdf_options = JSON.stringify({
 			"page-height": "82mm",
