@@ -108,7 +108,7 @@ frappe.ui.form.on("Job Card Scan Input", {
 	show_dynamic_fields(frm){
 		// 根据tracking type动态显示创建与打印追踪号按钮
 		const doc = frm.doc
-		if (doc.tracking_type && !doc.tracking_type.includes('New Tracking Number')){
+		if  (!doc.tracking_type || (doc.tracking_type && !doc.tracking_type.includes('New Tracking Number'))){
 			frm.set_df_property("work_order", "hidden", 1);	
 		}
 		if (

@@ -80,7 +80,8 @@ custom_fields = {
 			"modified": "2025-03-19 22:15:02.049023",
 			"name": "Item Attribute-item_custom_field"
 		}
-	]
+	],
+	"enable_auto_consumption": []
 }
 
 

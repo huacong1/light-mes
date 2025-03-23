@@ -150,4 +150,4 @@ def get_child_tracking_number_str(tracking_number):
     )
     tracking_number_str = ";".join(d[-3:] for d in child_trackings)
     
-    return tracking_number_str
+    return f"({tracking_number_str})"
