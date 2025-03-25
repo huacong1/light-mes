@@ -10,6 +10,7 @@ from erpnext.manufacturing.doctype.work_order.work_order import (
 )
 import json
 from light_mes.light_mes.doctype.subcontracting_service_price.subcontracting_service_price import get_subcontracting_price
+from light_mes.light_mes.doctype.operation_price_strategy.operation_price_strategy import get_operation_price_for_bom
 
 def create_job_card(work_order, row, enable_capacity_planning=False, auto_create=False):
     """重写创建加工单方法，增加自定义字段"""
@@ -37,7 +38,8 @@ def create_job_card(work_order, row, enable_capacity_planning=False, auto_create
             "custom_is_subcontracting": row.get("custom_is_subcontracting"),
             "custom_supplier": row.get("custom_supplier"),
             "custom_service_price": row.get("custom_service_price"),
-            "custom_plant_floor": work_order.get("custom_plant_floor")
+            "custom_plant_floor": work_order.get("custom_plant_floor"),
+            "custom_rate_type": row.get("custom_rate_type")  # 添加计价方式字段
         }
     )
 
@@ -83,7 +85,9 @@ class CustomWorkOrder(WorkOrder):
                     "custom_supplier",
                     "custom_service_price",
                     "custom_tax_rate",  # 添加税率字段
-                    "custom_service_price_with_tax"  # 添加含税单价字段
+                    "custom_service_price_with_tax",  # 添加含税单价字段
+                    "custom_rate_type",  # 添加计价方式字段
+                    "custom_labour_cost"  # 添加劳务费用字段
                 ],
                 order_by="idx",
             )
@@ -118,33 +122,82 @@ class CustomWorkOrder(WorkOrder):
         self.set("operations", operations)
         self.calculate_time()
         
-        # 计算委外单价
-        self.calculate_subcontracting_prices()
+        # 计算所有工序的价格和成本
+        self.calculate_operation_prices()
 
-    def calculate_subcontracting_prices(self):
-        """为所有工序计算委外单价"""
+    def calculate_operation_prices(self):
+        """为所有工序计算价格和成本"""
         if not self.company or not self.production_item or not self.qty:
             return
             
+        
+        total_subcontracting_cost = 0
+        total_labour_cost = 0
+            
         for operation in self.operations:
-            # 如果工序有供应商，计算委外单价
-            if operation.custom_supplier:
-                price = get_subcontracting_price(
-                    company=self.company,
-                    supplier=operation.custom_supplier,
-                    qty=self.qty,  # 使用工单数量
-                    item_code=self.production_item,  # 使用工单物料
-                    operation=operation.operation
+            # 根据计价类型计算单价和成本
+            rate_type = operation.custom_rate_type
+            
+            if not rate_type:
+                continue
+                
+            price = 0
+            
+            if rate_type == "Subcontracting":
+                # 如果是委外类型，使用原有的委外单价计算逻辑
+                if operation.custom_supplier:
+                    price = get_subcontracting_price(
+                        company=self.company,
+                        supplier=operation.custom_supplier,
+                        qty=self.qty,  # 使用工单数量
+                        item_code=self.production_item,  # 使用工单物料
+                        operation=operation.operation
+                    )
+                    
+                    # 更新工序的委外单价
+                    operation.custom_service_price = price
+                    
+                    # 如果有税率，计算含税单价
+                    if operation.custom_tax_rate:
+                        price_with_tax = flt(price * (1 + operation.custom_tax_rate / 100))
+                        operation.custom_service_price_with_tax = price_with_tax
+                    
+                    # 计算委外成本
+                    if price > 0:
+                        subcontracting_cost = flt(price * self.qty)
+                        operation.custom_planned_subcontracting_cost = subcontracting_cost
+                        total_subcontracting_cost += subcontracting_cost
+            
+            elif rate_type in ["By Hour", "By Qty"]:
+                # 使用get_operation_price_for_bom获取价格，但传递完整的工序对象
+                # 像BOM.py一样，将整个operation对象传递给get_operation_price_for_bom
+                price = get_operation_price_for_bom(
+                    product=self.production_item,
+                    operation=operation,  # 传递整个operation对象
+                    price_date=nowdate()
                 )
                 
-                # 更新工序的委外单价
+                # 更新工序单价
                 operation.custom_service_price = price
                 
-                # 如果有税率，计算含税单价
-                if operation.custom_tax_rate:
-                    tax_rate = operation.custom_tax_rate / 100
-                    price_with_tax = flt(price * (1 + tax_rate))
-                    operation.custom_service_price_with_tax = price_with_tax
+                # 计算劳务成本
+                if price > 0:
+                    if rate_type == "By Hour":
+                        # 计时：成本 = 单价 * (时间分钟 / 60)
+                        labour_cost = flt(price * operation.time_in_mins / 60)
+                    else:  # By Qty
+                        # 计件：成本 = 单价 * 数量
+                        labour_cost = flt(price * self.qty)
+                    
+                    operation.custom_planned_labour_cost = labour_cost
+                    total_labour_cost += labour_cost
+        
+        # 更新工单的总成本字段
+        self.custom_planned_subcontracting_cost = total_subcontracting_cost
+        self.custom_planned_labour_cost = total_labour_cost
+ 
+        # 调用计算总运营成本的方法
+        self.calculate_operating_cost()
 
     def prepare_data_for_job_card(self, row, index, plan_days, enable_capacity_planning):
         """重写准备加工单数据的方法"""
@@ -183,6 +236,57 @@ class CustomWorkOrder(WorkOrder):
         self.custom_subcontracting_fee = total_fee
         
 
+    def calculate_operating_cost(self):
+        """覆盖原始的操作成本计算方法，增加计划委外成本和计划人工成本"""
+        # 初始化所有成本变量
+        self.planned_operating_cost = 0.0 
+        self.actual_operating_cost = 0.0
+        
+        # 初始化自定义字段，确保它们不是None
+        self.custom_planned_subcontracting_cost = 0.0
+        self.custom_planned_labour_cost = 0.0
+        self.custom_subcontracting_fee = 0.0
+        self.custom_actual_labour_cost = 0.0
+        
+        # 单次遍历工序表，计算所有计划成本
+        for d in self.get("operations"):
+            # 1. 计算标准操作成本
+            d.planned_operating_cost = flt(
+                flt(d.hour_rate) * (flt(d.time_in_mins) / 60.0), d.precision("planned_operating_cost")
+            )
+            d.actual_operating_cost = flt(
+                flt(d.hour_rate) * (flt(d.actual_operation_time) / 60.0), d.precision("actual_operating_cost")
+            )
+            
+
+            self.planned_operating_cost += flt(d.planned_operating_cost)
+            self.actual_operating_cost += flt(d.actual_operating_cost)
+            
+            # 2. 累加委外成本和人工成本
+            self.custom_planned_subcontracting_cost += flt(getattr(d, 'custom_planned_subcontracting_cost', 0))
+            self.custom_subcontracting_fee += flt(getattr(d, 'custom_subcontracting_fee', 0))
+            self.custom_planned_labour_cost += flt(getattr(d, 'custom_planned_labour_cost', 0))
+            self.custom_actual_labour_cost += flt(getattr(d, 'custom_actual_labour_cost', 0))
+        
+        # 计算变动成本（使用实际成本或计划成本）
+        variable_cost = (
+            self.actual_operating_cost if self.actual_operating_cost else self.planned_operating_cost
+        )
+        
+        # 使用自定义的委外成本和人工成本字段（优先使用实际数据，没有则使用计划数据）
+        subcontracting_cost = flt(self.custom_subcontracting_fee) or flt(self.custom_planned_subcontracting_cost)
+        labour_cost = flt(self.custom_actual_labour_cost) or flt(self.custom_planned_labour_cost)
+        
+        # 计算最终的总运营成本
+        self.total_operating_cost = (
+            flt(self.additional_operating_cost) + 
+            flt(variable_cost) + 
+            flt(self.corrective_operation_cost) + 
+            flt(subcontracting_cost) + 
+            flt(labour_cost)
+        )
+
+
 @frappe.whitelist()
 def make_job_card(work_order, operations):
     if isinstance(operations, str):
@@ -208,6 +312,7 @@ def make_job_card(work_order, operations):
                 "custom_is_subcontracting": operation_details.custom_is_subcontracting,
                 "custom_supplier": operation_details.custom_supplier,
                 "custom_service_price": operation_details.custom_service_price,
+                "custom_rate_type": operation_details.custom_rate_type,
                 "custom_plant_floor": work_order.custom_plant_floor
             })
         

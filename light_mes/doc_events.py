@@ -1,6 +1,6 @@
 import frappe
 from light_mes.api import has_enable_workstation_employee_group_link
-
+from frappe.utils import flt
 
 def job_card_before_insert(doc, method):
     if has_enable_workstation_employee_group_link():
@@ -86,3 +86,30 @@ def item_validate(doc, method):
                 field = attribute_field_map.get(row.attribute)
                 if field:
                     doc.set(field, row.attribute_value)
+
+def job_card_validate(doc, method):
+    """根据计价方式计算实际人工成本、委外加工成本"""
+    if not doc.custom_service_price or not doc.custom_rate_type:
+        return
+        
+    if doc.custom_rate_type == "By Hour":
+        # 计时：成本 = 单价 * (实际工时分钟 / 60)
+        actual_time = doc.total_time_in_mins or 0
+        doc.custom_actual_labour_cost = flt(
+            doc.custom_service_price * actual_time / 60,
+            doc.precision("custom_actual_labour_cost")
+        )
+    elif doc.custom_rate_type == "By Qty":
+        # 计件：成本 = 单价 * 完成数量
+        completed_qty = doc.total_completed_qty or 0
+        doc.custom_actual_labour_cost = flt(
+            doc.custom_service_price * completed_qty,
+            doc.precision("custom_actual_labour_cost")
+        )
+    # elif doc.custom_rate_type == "Subcontracting":
+    #     # 委外：成本 = 单价 * 完成数量
+    #     completed_qty = doc.total_completed_qty or 0
+    #     doc.custom_actual_labour_cost = flt(
+    #         doc.custom_service_price * completed_qty,
+    #         doc.precision("custom_actual_labour_cost")
+    #     )

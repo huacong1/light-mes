@@ -1,0 +1,68 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-03-20 15:51:33.702059",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "rate_type",
+  "price_doctype",
+  "column_break_zfaq",
+  "priority"
+ ],
+ "fields": [
+  {
+   "fieldname": "price_doctype",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Price Doctype",
+   "link_filters": "[[\"DocType\",\"name\",\"in\",[\"Subcontracting Service Price\",\"Product Operation Price\"]]]",
+   "options": "DocType",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_zfaq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "priority",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Priority",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "rate_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Rate Type",
+   "options": "By Hour\nBy Qty\nSubcontracting",
+   "reqd": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-03-20 18:46:23.438906",
+ "modified_by": "Administrator",
+ "module": "Light Mes",
+ "name": "Operation Price Strategy",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -8,9 +8,9 @@ Sent Qty,发出数量
 Quality Qty,良品数量
 Scrapped Qty,废品数量
 Invoiced Qty,已开票数量
-Service Price,委外单价
+Service Price,单价
 Service Price With Tax,含税单价
-Subcontracting Fee,累计委外加工费
+Subcontracting Fee,实际委外加工成本
 FG Item Code,成品物料号
 Wip Transfer,在制品移转
 Wip Transfer Name,在制品移转单号
@@ -34,6 +34,7 @@ Subcontracting Step Price Item,委外阶梯价明细
 Base on qty,按数量
 Base on wieght,按重量
 Base on volume,按体积
+To Date,结束日期
 Row #{0}: Total sent quantity ({1}) cannot exceed WIP receipt quantity ({2}) of previous operation ({3}),第{0}行：发料总量({1})不能超过上工序在制品入库数量({2})(工序：{3})
 "Row #{0}: Quality quantity ({1}) cannot exceed Total completed quantity ({2})",第{0}行：良品数量({1})不能超过完工数量({2})
 Row #{0}: In quantity ({1}) cannot exceed Work Order quantity ({2}),第{0}行：总数量({1})不能超过工单数量({2})
@@ -155,3 +156,10 @@ When issue to work order generate consumption automatically,工单发料自动�
 Invalid tracking number {0}: already completed or does not exist,无效追踪号 {0}，已完成或不存在
 Input tracking number length need to be at least 6,输入的追踪号长度最少5位
 Tracking Number Barcode,追踪号条码
+Operation Price Strategy,工序取价策略
+Price Doctype,价格单据类型
+Product Operation Price,产品工序价格
+No service price found for the selected row.,未找到所在行的工序单价。
+Planned Labour Cost,计划人工成本
+Planned Subcontracting Cost,计划委外加工成本
+Actual Labour Cost,实际人工成本
