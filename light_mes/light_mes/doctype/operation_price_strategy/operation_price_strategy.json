@@ -16,7 +16,6 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Price Doctype",
-   "link_filters": "[[\"DocType\",\"name\",\"in\",[\"Subcontracting Service Price\",\"Product Operation Price\"]]]",
    "options": "DocType",
    "reqd": 1
   },
@@ -43,7 +42,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-03-20 18:46:23.438906",
+ "modified": "2025-03-26 17:17:35.823303",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Operation Price Strategy",

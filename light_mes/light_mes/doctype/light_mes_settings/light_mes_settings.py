@@ -81,7 +81,103 @@ custom_fields = {
 			"name": "Item Attribute-item_custom_field"
 		}
 	],
-	"enable_auto_consumption": []
+	"enable_auto_consumption": [],
+	"enable_spec_product_type": [
+		{
+			"doctype": "Custom Field",
+			"dt": "Item",
+			"fieldname": "spec",
+			"fieldtype": "Data",			
+			"insert_after": "item_name",
+			"read_only": 1,
+			"label": "Spec",
+			"modified": "2025-03-26 22:15:02.049023",
+			"name": "Item-spec"
+		},
+		{
+			"doctype": "Custom Field",
+			"dt": "Item",
+			"fieldname": "product_type",
+			"fieldtype": "Data",
+			"read_only": 1,			
+			"insert_after": "spec",
+			"label": "Product Type",
+			"modified": "2025-03-26 22:15:02.049023",
+			"name": "Item-product_type"
+		},
+		{
+			"doctype": "Custom Field",
+			"dt": "BOM",
+			"fieldname": "spec",
+			"fieldtype": "Data",			
+			"insert_after": "set_rate_of_sub_assembly_item_based_on_bom",
+			"read_only": 1,
+			"label": "Spec",
+			"fetch_from": "item.spec",
+			"modified": "2025-03-26 22:15:02.049023",
+			"name": "BOM-spec"
+		},
+		{
+			"doctype": "Custom Field",
+			"dt": "BOM",
+			"fieldname": "product_type",
+			"fieldtype": "Data",
+			"read_only": 1,			
+			"insert_after": "spec",
+			"label": "Product Type",
+			"fetch_from": "item.product_type",
+			"modified": "2025-03-26 22:15:02.049023",
+			"name": "BOM-product_type"
+		},
+		{
+			"doctype": "Custom Field",
+			"dt": "Work Order",
+			"fieldname": "spec",
+			"fieldtype": "Data",			
+			"insert_after": "item_name",
+			"read_only": 1,
+			"label": "Spec",
+			"fetch_from": "production_item.spec",
+			"modified": "2025-03-26 22:15:02.049023",
+			"name": "Work Order-spec"
+		},
+		{
+			"doctype": "Custom Field",
+			"dt": "Work Order",
+			"fieldname": "product_type",
+			"fieldtype": "Data",
+			"read_only": 1,			
+			"insert_after": "spec",
+			"label": "Product Type",
+			"fetch_from": "production_item.product_type",
+			"modified": "2025-03-26 22:15:02.049023",
+			"name": "Work Order-product_type"
+		},
+		{
+			"doctype": "Custom Field",
+			"dt": "Job Card",
+			"fieldname": "spec",
+			"fieldtype": "Data",			
+			"insert_after": "item_name",
+			"read_only": 1,
+			"label": "Spec",
+			"fetch_from": "production_item.spec",
+			"modified": "2025-03-26 22:15:02.049023",
+			"name": "Job Card-spec"
+		},
+		{
+			"doctype": "Custom Field",
+			"dt": "Job Card",
+			"fieldname": "product_type",
+			"fieldtype": "Data",
+			"read_only": 1,			
+			"insert_after": "spec",
+			"label": "Product Type",
+			"fetch_from": "production_item.product_type",
+			"modified": "2025-03-26 22:15:02.049023",
+			"name": "Job Card-product_type"
+		},							
+	]
 }
 
 

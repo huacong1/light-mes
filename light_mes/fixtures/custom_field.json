@@ -799,7 +799,7 @@
         "options": "Operation Assigned Defect Code",
         "insert_after": "employees",
         "label": "Defects",
-        "modified": "2025-03-12 17:47:44.562660",
+        "modified": "2025-03-26 17:47:44.562661",
         "module": "Light Mes",
         "name": "Operation-defects"
     },
@@ -890,6 +890,19 @@
         "module": "Light Mes",
         "name": "Workstation-employees"
     },
+    {
+        "doctype": "Custom Field",
+        "dt": "Workstation",
+        "fieldname": "has_shift_type",
+        "fieldtype": "Check",
+        "depends_on": "eval:doc.employees",
+        "description": "Assign employee by assigned shift type",
+        "insert_after": "employees",
+        "label": "Has Shift Type",
+        "modified": "2025-03-26 17:47:44.562660",
+        "module": "Light Mes",
+        "name": "Workstation-has_shift_type"
+    },    
     {
         "doctype": "Custom Field",
         "dt": "Plant Floor",

@@ -10,6 +10,7 @@
   "enable_item_attribute_value_field",
   "column_break_tpnb",
   "enable_meter_per_roll",
+  "enable_spec_product_type",
   "enable_auto_consumption",
   "section_break_xoek",
   "tax_rate"
@@ -62,12 +63,19 @@
   {
    "fieldname": "section_break_xoek",
    "fieldtype": "Section Break"
+  },
+  {
+   "default": "0",
+   "description": "Add custom fields spec and product type to item, bom, work order and job card",
+   "fieldname": "enable_spec_product_type",
+   "fieldtype": "Check",
+   "label": "Enable Spec Product Type"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-03-19 08:19:53.072657",
+ "modified": "2025-03-26 17:51:16.779969",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Light Mes Settings",

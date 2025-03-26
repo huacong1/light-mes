@@ -80,9 +80,13 @@ frappe.ui.form.on("Job Card Scan Input", {
 	},
 
 	// 设置员工组
-	workstation(frm){
-		frappe.model.with_doc("Workstation", frm.doc.workstation)
-		.then((r) => {
+	workstation(frm){		
+		frappe.call({
+			method: "light_mes.api.get_workstation_employees",
+			args: {workstation: frm.doc.workstation}
+		})
+		.then((res) => {
+			let r = res.message;
 			if (r && r.job_card_by_employees){
 				frappe.model.clear_table(frm.doc, "employees");
 				frappe.run_serially([

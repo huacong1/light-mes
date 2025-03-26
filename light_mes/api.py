@@ -1,5 +1,6 @@
 import frappe
 from frappe.desk.reportview import get_filters_cond
+from frappe.utils import nowdate, nowtime
 from erpnext.controllers.queries import get_fields
 import json
 
@@ -151,3 +152,33 @@ def get_child_tracking_number_str(tracking_number):
     tracking_number_str = ";".join(d[-3:] for d in child_trackings)
     
     return f"({tracking_number_str})"
+
+@frappe.whitelist()
+def get_workstation_employees(workstation):
+    """
+    按分派的班次获取当前班次的员工
+    """
+
+    workstation_doc = frappe.get_doc("Workstation", workstation)
+    if workstation_doc.employees and workstation_doc.has_shift_type:
+        shift_assignment = frappe.qb.DocType("Shift Assignment")
+        shift_type = frappe.qb.DocType("Shift Type")
+        cur_date = nowdate()
+        cur_time = nowtime()
+        employees = frappe.qb.from_(shift_assignment
+        ).join(shift_type
+        ).on(shift_assignment.shift_type == shift_type.name
+        ).where(
+            (shift_assignment.docstatus==1) &
+            (shift_assignment.employee.isin([r.employee for r in workstation_doc.employees])) &
+            (shift_assignment.start_date <= cur_date) &
+            (shift_assignment.end_date >= cur_date) &
+            (
+                ((shift_type.start_time < shift_type.end_time) & (shift_type.start_time <= cur_time) &
+                    (shift_type.end_time >= cur_time)) |
+                ((shift_type.start_time > shift_type.end_time) & (shift_type.start_time <= cur_time))
+            )
+        ).select(shift_assignment.employee
+        ).run(pluck=1)
+        workstation_doc.employees =[r for r in workstation_doc.employees if r.employee in employees]
+    return workstation_doc

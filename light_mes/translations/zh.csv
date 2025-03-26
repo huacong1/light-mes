@@ -163,3 +163,7 @@ No service price found for the selected row.,未找到所在行的工序单价�
 Planned Labour Cost,计划人工成本
 Planned Subcontracting Cost,计划委外加工成本
 Actual Labour Cost,实际人工成本
+Assign employee by assigned shift type,仅分派当前班次的员工，需维护班次上下班时间，分派员工班次
+Has Shift Type,有白晚班
+Enable Spec Product Type,启用规格与产品类型字段
+"Add custom fields spec and product type to item, bom, work order and job card",在物料，物料清单，生产工单，工序卡添加规格与产品类型自定义字段
