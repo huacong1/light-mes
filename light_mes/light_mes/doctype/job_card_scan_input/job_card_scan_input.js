@@ -168,6 +168,7 @@ frappe.ui.form.on("Job Card Scan Input", {
 
     tracking_number: function (frm) {
 		if (frm.doc.tracking_number && frm.doc.tracking_number.length>4){
+			frm.doc.tracking_number = trimAllQuotes(frm.doc.tracking_number);			
 			let details = frm.doc.tracking_details;
 			let tracking_field = frm.get_field("tracking_number");
 			if (details.length && details.filter(
@@ -321,6 +322,18 @@ frappe.ui.form.on("Tracking Detail", {
 	}
 })
 
+// 去掉手机扫码前后字符串引号
+function trimAllQuotes(str) {
+    const quotes = ['"', "'"];
+    if (typeof str === 'string') {
+        const firstChar = str[0];
+        const lastChar = str.slice(-1);
+        if (quotes.includes(firstChar) && quotes.includes(lastChar)) {
+            return str.slice(1, -1);
+        }
+    }
+    return str;
+}
 // 自定义对话框函数
 function show_fetch_tracking_numbers_dialog(frm) {	
 	// 创建对话框

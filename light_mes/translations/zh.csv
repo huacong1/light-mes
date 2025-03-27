@@ -167,3 +167,4 @@ Assign employee by assigned shift type,仅分派当前班次的员工，需维�
 Has Shift Type,有白晚班
 Enable Spec Product Type,启用规格与产品类型字段
 "Add custom fields spec and product type to item, bom, work order and job card",在物料，物料清单，生产工单，工序卡添加规格与产品类型自定义字段
+Product Type,产品类型

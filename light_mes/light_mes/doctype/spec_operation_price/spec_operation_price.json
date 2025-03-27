@@ -1,5 +1,6 @@
 {
  "actions": [],
+ "allow_import": 1,
  "allow_rename": 1,
  "creation": "2025-03-26 17:11:12.978761",
  "default_view": "List",
@@ -22,6 +23,7 @@
    "fieldname": "rate_type",
    "fieldtype": "Select",
    "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Rate Type",
    "options": "By Hour\nBy Qty\nSubcontracting",
    "reqd": 1
@@ -42,6 +44,7 @@
    "fieldname": "operation",
    "fieldtype": "Link",
    "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Operation",
    "options": "Operation",
    "reqd": 1
@@ -64,25 +67,29 @@
    "fieldname": "spec",
    "fieldtype": "Data",
    "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Spec",
    "reqd": 1
   },
   {
    "fieldname": "plant_floor",
    "fieldtype": "Link",
+   "in_standard_filter": 1,
    "label": "Plant Floor",
    "options": "Plant Floor"
   },
   {
    "fieldname": "product_type",
    "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Product Type",
    "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-03-26 17:14:01.280518",
+ "modified": "2025-03-26 21:32:03.982142",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Spec Operation Price",
@@ -93,10 +100,24 @@
    "delete": 1,
    "email": 1,
    "export": 1,
+   "import": 1,
    "print": 1,
    "read": 1,
    "report": 1,
    "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User",
    "share": 1,
    "write": 1
   }
