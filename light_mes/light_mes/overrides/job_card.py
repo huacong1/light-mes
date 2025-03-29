@@ -165,6 +165,21 @@ class CustomJobCard(JobCard):
 		if flt(new_price) != flt(self.custom_service_price):
 			# Update job card price
 			self.custom_service_price = new_price
+			if self.custom_rate_type == "By Hour":
+				# 计时：成本 = 单价 * (实际工时分钟 / 60)
+				actual_time = self.total_time_in_mins or 0
+				self.custom_actual_labour_cost = flt(
+					self.custom_service_price * actual_time / 60,
+					self.precision("custom_actual_labour_cost")
+				)
+			elif self.custom_rate_type == "By Qty":
+				# 计件：成本 = 单价 * 完成数量
+				completed_qty = self.total_completed_qty or 0
+				self.custom_actual_labour_cost = flt(
+					self.custom_service_price * completed_qty,
+					self.precision("custom_actual_labour_cost")
+       			)
+			self.flags.ignore_validate_update_after_submit = True
 			self.save()
 			
 			# If job card is submitted, update work order operation price
