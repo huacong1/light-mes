@@ -143,7 +143,36 @@ class CustomJobCard(JobCard):
 		wo.calculate_operating_cost()
 		wo.set_actual_dates()
 		wo.save()
+	
+	@frappe.whitelist()
+	def update_operation_price(self):
+		"""Update operation price for the job card"""
+		if not self.work_order:
+			frappe.throw(_("Work Order not found"))
 		
+		# Get all fields from job card
+		operation_data = {}
+		for field in self.meta.fields:
+			if not field.fieldname.startswith('_'):  # Skip internal fields
+				value = getattr(self, field.fieldname, None)
+				if value is not None and not callable(value):  # Skip None values and methods
+					operation_data[field.fieldname] = value
+		
+		# Get latest price
+		from light_mes.light_mes.doctype.operation_price_strategy.operation_price_strategy import get_operation_price_for_bom
+		new_price = get_operation_price_for_bom(self.production_item, operation_data)
+		
+		if flt(new_price) != flt(self.custom_service_price):
+			# Update job card price
+			self.custom_service_price = new_price
+			self.save()
+			
+			# If job card is submitted, update work order operation price
+			if self.docstatus == 1:
+				self.update_work_order()
+				
+			return True
+		return False
 
 @frappe.whitelist()
 def make_wip_transfer(source_name, target_doc=None):
@@ -269,6 +298,33 @@ def make_wip_transfer(source_name, target_doc=None):
 	doclist.append("wip_transfer_item", wip_item)
 	
 	return doclist
+
+@frappe.whitelist()
+def bulk_update_operation_price(names):
+	"""Bulk update operation prices for job cards
+	
+	Args:
+		names: Comma separated job card names
+	"""
+	if not names:
+		return
+		
+	names = names.split(",")
+	updated_count = 0
+	
+	for name in names:
+		try:
+			job_card = frappe.get_doc("Job Card", name)
+			if job_card.update_operation_price():
+				updated_count += 1
+		except Exception as e:
+			frappe.log_error(f"Failed to update price for job card {name}: {str(e)}")
+			continue
+			
+	if updated_count > 0:
+		frappe.msgprint(_("{0} job cards have been updated").format(updated_count))
+	else:
+		frappe.msgprint(_("No job cards need to be updated"))
 
 def get_default_naming_series(doctype):
 	"""获取文档类型的默认命名系列，考虑用户自定义设置"""

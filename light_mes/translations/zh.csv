@@ -168,3 +168,12 @@ Has Shift Type,有白晚班
 Enable Spec Product Type,启用规格与产品类型字段
 "Add custom fields spec and product type to item, bom, work order and job card",在物料，物料清单，生产工单，工序卡添加规格与产品类型自定义字段
 Product Type,产品类型
+Work Order not found,未找到关联的生产工单
+Update Price,更新单价
+Updating price...,正在更新单价
+Please select at least one Job Card,请至少选择一张工序卡
+Are you sure you want to update prices for selected Job Cards?,确定要更新所选工序卡的单价吗？
+Update Prices,更新单价
+Updating prices...,正在批量更新单价...
+{0} job cards have been updated,已更新 {0} 个工序卡的单价
+No job cards need to be updated,所选工序卡无需更新单价

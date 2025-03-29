@@ -300,7 +300,7 @@ function update_subcontracting_price(frm, row) {
 
 // 更新计时/计件单价的函数
 function update_hourly_or_qty_price(frm, row) {
-    if (!row.workstation) {
+    if (!row.operation) {
         return;
     }
     
@@ -318,6 +318,21 @@ function update_hourly_or_qty_price(frm, row) {
             operation_data[key] = row[key];
         }
     }
+    
+    // 添加主表信息
+    let parent_doc = {};
+    for (let key in frm.doc) {
+        if (
+            typeof frm.doc[key] !== 'function' && // 排除方法
+            !key.startsWith('_') && // 排除内部属性
+            !Array.isArray(frm.doc[key]) && // 排除子表
+            frm.doc[key] !== undefined && // 排除undefined值
+            frm.doc[key] !== null // 排除null值
+        ) {
+            parent_doc[key] = frm.doc[key];
+        }
+    }
+    operation_data.parent_doc = parent_doc;
     
     // 调用后端方法获取工序单价
     frappe.call({
@@ -351,7 +366,6 @@ function update_hourly_or_qty_price(frm, row) {
                         labour_cost = flt(r.message * frm.doc.qty);
                     }
                     frappe.model.set_value(row.doctype, row.name, 'custom_planned_labour_cost', labour_cost);
-
                 }
             }
         }

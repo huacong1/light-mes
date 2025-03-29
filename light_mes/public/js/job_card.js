@@ -164,6 +164,19 @@ frappe.ui.form.on('Job Card', {
                 }
             });
         }
+
+        // Add update price button
+        frm.add_custom_button(__('Update Price'), function() {
+            frm.call({
+                doc: frm.doc,
+                method: 'update_operation_price',
+                freeze: true,
+                freeze_message: __('Updating price...'),
+                callback: function(r) {
+                    frm.reload_doc();
+                }
+            });
+        }, __('Actions'));
     },
     generate_tracking_numbers: function(frm, qty){
         frappe.call({

@@ -169,11 +169,24 @@ class CustomWorkOrder(WorkOrder):
                         total_subcontracting_cost += subcontracting_cost
             
             elif rate_type in ["By Hour", "By Qty"]:
-                # 使用get_operation_price_for_bom获取价格，但传递完整的工序对象
-                # 像BOM.py一样，将整个operation对象传递给get_operation_price_for_bom
+                # 准备工序对象，包含主表信息
+                operation_data = {}
+                # 复制工序对象的所有属性
+                for key in dir(operation):
+                    if not key.startswith('_') and not callable(getattr(operation, key)):
+                        operation_data[key] = getattr(operation, key)
+                
+                # 添加主表信息
+                parent_doc = {}
+                for key in dir(self):
+                    if not key.startswith('_') and not callable(getattr(self, key)):
+                        parent_doc[key] = getattr(self, key)
+                operation_data['parent_doc'] = parent_doc
+                
+                # 使用get_operation_price_for_bom获取价格
                 price = get_operation_price_for_bom(
                     product=self.production_item,
-                    operation=operation,  # 传递整个operation对象
+                    operation=operation_data,  # 传递包含主表信息的工序对象
                     price_date=nowdate()
                 )
                 

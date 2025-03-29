@@ -5,6 +5,7 @@ import frappe
 from frappe.model.document import Document
 from frappe.utils import flt, getdate, nowdate
 import json
+from frappe import _
 
 class OperationPriceStrategy(Document):
 	pass
@@ -15,9 +16,9 @@ def get_operation_price(product, strategy, operation, price_date=None):
 	根据策略获取工序价格
 	
 	参数:
-		product: 产品代码
+		product: 产品代码（可选）
 		strategy: 策略对象
-		operation: 工序对象
+		operation: 工序对象（可以是子表记录或主表记录）
 		price_date: 价格日期（可选，默认为当前日期）
 	
 	返回:
@@ -25,7 +26,8 @@ def get_operation_price(product, strategy, operation, price_date=None):
 	"""
 	price = 0
 	
-	if not strategy or not operation.operation or not product:
+	# 只校验必填字段：工序和计价方式
+	if not strategy or not operation.operation or not operation.custom_rate_type:
 		return price
 	
 	# 如果未提供日期，使用当前日期
@@ -60,22 +62,6 @@ def get_operation_price(product, strategy, operation, price_date=None):
 		# 如果没有operation字段，无法匹配，返回0
 		return price
 	
-	# 必须有product字段，添加产品匹配
-	if meta.has_field("product"):
-		matching_fields["product"] = product
-		all_fields.pop("product", None)
-	else:
-		# 如果没有product字段，无法匹配，返回0
-		return price
-	
-	# 必须要有 workstation 字段
-	if meta.has_field("workstation"):
-		matching_fields["workstation"] = operation.workstation
-		all_fields.pop("workstation", None)
-	else:
-		# 如果没有workstation字段，无法匹配，返回0
-		return price
-	
 	# 必须要有 rate_type 字段
 	if meta.has_field("rate_type"):
 		matching_fields["rate_type"] = operation.custom_rate_type
@@ -83,6 +69,16 @@ def get_operation_price(product, strategy, operation, price_date=None):
 	else:
 		# 如果没有rate_type字段，无法匹配，返回0
 		return price
+	
+	# 可选字段：product
+	if meta.has_field("product") and product:
+		matching_fields["product"] = product
+		all_fields.pop("product", None)
+	
+	# 可选字段：workstation
+	if meta.has_field("workstation") and hasattr(operation, 'workstation') and operation.workstation:
+		matching_fields["workstation"] = operation.workstation
+		all_fields.pop("workstation", None)
 	
 	# 2. 确定日期字段
 	date_fields = []
@@ -111,16 +107,35 @@ def get_operation_price(product, strategy, operation, price_date=None):
 	for field in all_fields:
 		field_value = None
 		try:
-			field_value = getattr(operation, field)
+			# 先尝试从operation对象获取
+			field_value = getattr(operation, field, None)
+			if field_value is None:
+				# 如果没有找到，尝试获取custom_前缀的字段
+				field_value = getattr(operation, "custom_" + field, None)
+				
+			# 如果operation是DocType对象，尝试从父级文档获取
+			if field_value is None and hasattr(operation, 'parent_doc'):
+				parent_doc = operation.parent_doc
+				if isinstance(parent_doc, dict):
+					# 如果是字典，直接获取值
+					field_value = parent_doc.get(field)
+					if field_value is None:
+						field_value = parent_doc.get("custom_" + field)
+				else:
+					# 如果是对象，使用getattr
+					try:
+						field_value = getattr(parent_doc, field, None)
+						if field_value is None:
+							field_value = getattr(parent_doc, "custom_" + field, None)
+					except Exception as e:
+						frappe.log_error(f"Error getting parent_doc field {field}: {str(e)}")
+						continue
+				
 		except AttributeError:
-			try:
-				field_value = getattr(operation, "custom_" + field)
-			except AttributeError:
-				continue
+			continue
 		
 		if field_value is not None:
 			matching_fields[field] = field_value
-
 
 	# 4. 构建查询
 	filters = {k: v for k, v in matching_fields.items()}
@@ -208,7 +223,7 @@ def get_operation_price_for_bom(product, operation, price_date=None):
 	获取BOM工序的价格（前端调用入口点）
 	
 	参数:
-		product: 产品代码
+		product: 产品代码（可选）
 		operation: 工序对象（字典形式、JSON字符串或DocType对象）
 		price_date: 价格日期（可选，默认为当前日期）
 	
@@ -217,24 +232,53 @@ def get_operation_price_for_bom(product, operation, price_date=None):
 	"""
 	# 如果operation是字符串，尝试将其解析为字典
 	if isinstance(operation, str):
-		operation = json.loads(operation)
+		try:
+			operation = json.loads(operation)
+		except:
+			frappe.log_error(f"Failed to parse operation string: {operation}")
+			return 0
+	
+	# 如果operation是None，返回0
+	if not operation:
+		return 0
 	
 	# 检查operation是否为Document对象，如果是则转换为字典
 	if hasattr(operation, 'as_dict'):
-		operation = operation.as_dict()
+		try:
+			operation = operation.as_dict()
+		except:
+			# 如果as_dict()调用失败，尝试手动获取属性
+			operation_dict = {}
+			for key in dir(operation):
+				if not key.startswith('_') and not callable(getattr(operation, key)):
+					operation_dict[key] = getattr(operation, key)
+			operation = operation_dict
 	elif hasattr(operation, '__dict__'):  # 处理普通Python对象
 		operation = operation.__dict__
-	
-	if not product or not operation:
-		return 0
+	elif not isinstance(operation, dict):  # 如果不是字典类型，尝试转换
+		try:
+			operation = dict(operation)
+		except:
+			frappe.log_error(f"Unable to convert operation to dict: {type(operation)}")
+			return 0
 	
 	# 将字典转换为对象以兼容get_operation_price函数
 	class OperationObj:
-		pass
+		def __init__(self, data, parent_doc=None):
+			self.parent_doc = parent_doc
+			for key, value in data.items():
+				if key != 'parent_doc':
+					setattr(self, key, value)
 	
-	op_obj = OperationObj()
-	for key, value in operation.items():
-		setattr(op_obj, key, value)
+	# 如果operation中包含parent_doc，将其分离出来
+	parent_doc = operation.pop('parent_doc', None)
+	if isinstance(parent_doc, str):
+		try:
+			parent_doc = json.loads(parent_doc)
+		except:
+			parent_doc = None
+	
+	op_obj = OperationObj(operation, parent_doc)
 	
 	# 获取对应计价类型的所有策略（按优先级排序）
 	rate_type = operation.get("custom_rate_type")
@@ -257,3 +301,58 @@ def get_operation_price_for_bom(product, operation, price_date=None):
 			break
 	
 	return price
+
+@frappe.whitelist()
+@frappe.validate_and_sanitize_search_inputs
+def get_valid_price_doctypes(doctype, txt, searchfield, start, page_len, filters):
+	"""获取有效的价格单据类型
+	
+	只返回包含以下字段的单据类型：
+	- service_price (服务价格)
+	- operation (工序)
+	- valid_from (生效日期)
+	- valid_to (失效日期)
+	"""
+	required_fields = ["service_price", "operation", "from_date", "to_date"]
+	
+	# 构建查询条件
+	conditions = []
+	args = {
+		"txt": f"%{txt}%"
+	}
+	
+	# 基本过滤条件
+	conditions.extend([
+		"dt.istable = 0",  # 不包含子表单据类型
+		"dt.name LIKE %(txt)s"  # 支持模糊搜索
+	])
+	
+	# 检查必需字段是否存在
+	for field in required_fields:
+		conditions.append(f"""EXISTS (
+			SELECT name 
+			FROM `tabDocField` 
+			WHERE parent = dt.name 
+			AND fieldname = '{field}'
+		)""")
+	
+	# 构建最终的查询
+	query = """
+		SELECT DISTINCT
+			dt.name,
+			dt.module
+		FROM `tabDocType` dt
+		WHERE {conditions}
+		ORDER BY dt.module, dt.name
+		LIMIT %(start)s, %(page_len)s
+	""".format(
+		conditions=" AND ".join(conditions)
+	)
+	
+	# 执行查询
+	args.update({
+		"start": start,
+		"page_len": page_len
+	})
+	
+	return frappe.db.sql(query, args)
