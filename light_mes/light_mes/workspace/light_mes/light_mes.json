@@ -34,45 +34,6 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "\u4ea4\u6613",
-   "link_count": 3,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "\u5de5\u5e8f\u5361",
-   "link_count": 0,
-   "link_to": "Job Card",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "\u751f\u4ea7\u5de5\u5355",
-   "link_count": 0,
-   "link_to": "Work Order",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Job Card Scan Input",
-   "link_count": 0,
-   "link_to": "Job Card Scan Input",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
    "label": "\u4e3b\u6570\u636e",
    "link_count": 6,
    "link_type": "DocType",
@@ -138,10 +99,59 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u4ea4\u6613",
+   "link_count": 4,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u751f\u4ea7\u5de5\u5355",
+   "link_count": 0,
+   "link_to": "Work Order",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Initial Work Order",
+   "link_count": 0,
+   "link_to": "Initial Work Order",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u5de5\u5e8f\u5361",
+   "link_count": 0,
+   "link_to": "Job Card",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u626b\u7801\u62a5\u5de5",
+   "link_count": 0,
+   "link_to": "Job Card Scan Input",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
- "modified": "2025-03-26 11:35:02.679464",
- "modified_by": "fisher@abc.com",
+ "modified": "2025-03-30 15:44:36.584060",
+ "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Light MES",
  "number_cards": [],

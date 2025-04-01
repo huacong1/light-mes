@@ -6,6 +6,10 @@ app_email = "qiushike1@163.com"
 app_license = "mit"
 
 
+app_include_js = [
+    "/assets/light_mes/js/qz-tray.bundle.js",
+]
+
 doctype_js = {
     "BOM": "public/js/bom.js",
     "Employee Group" : "public/js/employee_group.js",

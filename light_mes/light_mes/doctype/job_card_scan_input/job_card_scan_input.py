@@ -4,7 +4,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from erpnext.controllers.queries import employee_query as standard_employee_query
+from frappe.query_builder import Order
 
 
 class JobCardScanInput(Document):
@@ -56,6 +56,7 @@ class JobCardScanInput(Document):
 			return (_("Tracking number {0} not exist").format(tracking_number))
 		else:
 			(tracking_number, work_order, is_parent_tracking_number, work_order_status) = tracking_data[0]
+			self.tracking_number = tracking_number
 			if work_order_status not in valid_work_order_status:
 				return (_("Tracking number {0} work order {1} in non active status {2}").format(
 					tracking_number, work_order, work_order_status))
@@ -81,27 +82,29 @@ class JobCardScanInput(Document):
 					msg = get_next_operation_message(child_tracking_number)
 					if msg:
 						return msg
-				self.append('tracking_details', {
-					"tracking_number": child_tracking_number,
-					"parent_tracking_number": tracking_number
-				})	
+				if self.enable_tracking_detail:		
+					self.append('tracking_details', {
+						"tracking_number": child_tracking_number,
+						"parent_tracking_number": tracking_number
+					})	
 		else:			
 			msg = get_next_operation_message(tracking_number)
 			if msg:
 				return msg
-			self.append('tracking_details', {
-				"tracking_number": tracking_number
-			})
+			if self.enable_tracking_detail:
+				self.append('tracking_details', {
+					"tracking_number": tracking_number
+				})
 		self.set_completed_qty()
 
 	def set_completed_qty(self):
-		self.rolls = len(self.tracking_details)
-		self.completed_qty = self.rolls * self.conversion_factor
+		if self.tracking_details and self.conversion_factor:
+			self.tracking_qty = len(self.tracking_details)
+			self.completed_qty = self.tracking_qty * self.conversion_factor
 
 	def set_work_order_doc(self):
 		if not getattr(self, "work_order_doc", None):
 			self.work_order_doc = frappe._dict()
-
 
 	@frappe.whitelist()
 	def get_work_order_next_operations(self):
@@ -149,18 +152,26 @@ class JobCardScanInput(Document):
 		"""
 		返回追踪号子表中的追踪号下一个或多个待完成工序
 		"""
+		jc = frappe.qb.DocType("Job Card")
+		jd = frappe.qb.DocType("Tracking Detail")
 		if self.work_order:						
-			last_sequence = frappe.get_all("Job Card", 
-				filters = [
-					["Tracking Detail", "tracking_number", "=", tracking_number],
-					{"work_order": self.work_order},
-					{"docstatus": ("<", 2)}
-				],
-				order_by="sequence_id desc",
-				limit=1,
-				pluck="sequence_id"
-			)
-			last_sequence = 0 if not last_sequence else last_sequence[0]
+			last_operation = frappe.qb.from_(jc
+			).left_join(jd
+			).on(jc.name == jd.parent
+			).select(jc.operation, jc.sequence_id
+			).where(
+				(
+					(jc.tracking_number == tracking_number) | 
+					(jc.tracking_number == tracking_number)
+				) & (jc.work_order == self.work_order) &
+				(jc.docstatus < 2)
+			).orderby(jc.sequence_id, order=Order.desc
+			).limit(1
+			).run(as_dict = 1)
+			if last_operation:
+				last_sequence = last_operation[0].sequence_id
+			else:
+				last_sequence = 0
 
 			if not self.work_order_doc:
 				self.work_order_doc = frappe.get_doc("Work Order", self.work_order)
@@ -168,21 +179,39 @@ class JobCardScanInput(Document):
 			self.conversion_factor = self.work_order_doc.get("meter_per_roll") or self.conversion_factor
 			operations = [] 
 			sequence_id = None
+
+			# 获取上个工序本追踪号可用于本工序报工的总良品数
+			if last_operation:
+				last_completed_qty = frappe.db.get_value("Job Card", 
+					{
+						"sequence_id": last_operation[0].sequence_id,
+						"operation": last_operation[0].operation,
+						"tracking_number": tracking_number,
+						"work_order": self.work_order,
+						"docstatus": ("<", 2)
+					},
+					"sum(total_completed_qty)"
+				)
+			else:
+				last_completed_qty = 0
+
 			for row in self.work_order_doc.operations:				
 				if not sequence_id:
 					if row.sequence_id and row.sequence_id > last_sequence:
 						operations.append(row.operation)
 						if not self.operation or self.operation == row.operation:
 							operation_data = frappe.db.get_value("Operation", row.operation, 
-								["dynamic_fields", "tracking_type"])
-							if operation_data:
-								(self.dynamic_fields, self.tracking_type) = operation_data
+								["dynamic_fields", "tracking_type", "enable_tracking_detail"], as_dict=1)
+							self.update(operation_data)
 							job_card_data = frappe.db.get_value("Job Card", {
 								"operation_id": row.name,
 								"docstatus": 0
-							}, ["name", "for_quantity"])
-							if job_card_data:
-								(self.job_card, self.for_quantity) = job_card_data					
+							},
+							["name as job_card", "for_quantity", "total_completed_qty"], as_dict = 1)
+							self.update(job_card_data)
+							if last_completed_qty:
+								self.for_quantity = last_completed_qty
+								self.total_completed_qty = last_completed_qty
 						sequence_id = row.sequence_id					
 				else:
 					if row.sequence_id == sequence_id:
@@ -209,8 +238,10 @@ class JobCardScanInput(Document):
 				job_card_doc.append("employee", {"employee": row.employee})	
 		elif self.employee:
 			job_card_doc.append("employee", {"employee": self.employee})
-		job_card_doc.append("time_logs", {"completed_qty": self.completed_qty})
-		job_card_doc.for_quantity = self.completed_qty
+		job_card_doc.append("time_logs", {"completed_qty": self.total_completed_qty})
+		job_card_doc.for_quantity = self.total_completed_qty
+		if self.enable_tracking_detail:
+			job_card_doc.service_price_base_qty = self.tracking_qty
 		job_card_doc.save()
 
 
@@ -258,41 +289,3 @@ def get_tracking_numbers(work_order, operation):
 		).run(as_dict=1)
 
 		return data
-
-
-@frappe.whitelist()
-@frappe.validate_and_sanitize_search_inputs
-def defect_code_query(doctype, txt, searchfield, start, page_len, filters):
-	operation = filters.get("operation")
-	
-	table = frappe.qb.DocType("Operation Assigned Defect Code")
-
-	query = frappe.qb.from_(table
-	).select(
-		table.defect_code
-	).where(
-		(table.parent == operation)
-	)
-	if txt:
-		query = query.where(table.defect_code.contains(txt))
-	
-	data = query.run()
-
-	return data
-
-
-@frappe.whitelist()
-@frappe.validate_and_sanitize_search_inputs
-def employee_query(doctype, txt, searchfield, start, page_len, filters):
-	operation = filters.pop("operation", "")
-
-	table = frappe.qb.DocType("Assigned Employee")
-	
-	allowed_employees = frappe.qb.from_(table
-	).select(table.employee
-	).where(table.parent == operation
-	).run(pluck="employee")
-	if allowed_employees:
-		filters["name"] = ["in", allowed_employees]
-	return standard_employee_query(doctype=doctype, txt=txt, 
-		searchfield=searchfield, start=start, page_len=page_len, filters=filters)

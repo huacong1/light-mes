@@ -146,14 +146,14 @@ Wrong Work order {0}, 工单号 {0} 不匹配
 Scan Failed,扫码出错了
 Meter Per Roll,每卷米数
 Enable Meter Per Roll,启用每卷米数
-Rolls,卷数
+Tracking Qty,追踪数量（卷数）
 Job Card By Employees,按小组报工
 Item Custom Field,物料自定义字段
 Enable Item Attribute Value Field,启用属性值同步到物料主数据自定义字段
 copy item attribute value to the linked item custom field,复制多规格物料属性值到绑定的物料自定义字段
 Enable Auto Consumption,启用工单发料即耗用
 When issue to work order generate consumption automatically,工单发料自动生成工单耗用
-Invalid tracking number {0}: already completed or does not exist,无效追踪号 {0}，已完成或不存在
+Tracking number {0} not exist, 无效追踪号 {0}
 Input tracking number length need to be at least 6,输入的追踪号长度最少5位
 Tracking Number Barcode,追踪号条码
 Operation Price Strategy,工序取价策略
@@ -177,3 +177,16 @@ Update Prices,更新单价
 Updating prices...,正在批量更新单价...
 {0} job cards have been updated,已更新 {0} 个工序卡的单价
 No job cards need to be updated,所选工序卡无需更新单价
+Initial Work Order,开料工单
+Create Material Transfer,领料
+Create Return Material Transfer,退料
+Print Tracking Number,打印追踪号
+Enable Tracking Detail,启用工序卡多追踪号
+Keep tracking number in tracking detail child table in job card,允许一个工序卡多个追踪号，即追踪号保存在工序卡追踪明细子表
+Label Qty,标签张数
+Service Price Base Qty,计价基数
+Model Number,款式编号
+"Doctypes with at least 4 fields operation, service_price, from_date, to_date",有工序单价4个标准字段operation，service_price，from_date，to_date的单据类型
+Light Mes Costing,成本信息
+Labour Cost,人工成本
+Subcontracting Cost,委外成本

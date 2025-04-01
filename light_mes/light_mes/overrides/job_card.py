@@ -145,7 +145,7 @@ class CustomJobCard(JobCard):
 		wo.save()
 	
 	@frappe.whitelist()
-	def update_operation_price(self):
+	def update_operation_price(self, force_save=False):
 		"""Update operation price for the job card"""
 		if not self.work_order:
 			frappe.throw(_("Work Order not found"))
@@ -174,13 +174,14 @@ class CustomJobCard(JobCard):
 				)
 			elif self.custom_rate_type == "By Qty":
 				# 计件：成本 = 单价 * 完成数量
-				completed_qty = self.total_completed_qty or 0
+				completed_qty = self.get("service_price_base_qty") or self.total_completed_qty or 0
 				self.custom_actual_labour_cost = flt(
 					self.custom_service_price * completed_qty,
 					self.precision("custom_actual_labour_cost")
        			)
-			self.flags.ignore_validate_update_after_submit = True
-			self.save()
+			if force_save:
+				self.flags.ignore_validate_update_after_submit = True
+				self.save()
 			
 			# If job card is submitted, update work order operation price
 			if self.docstatus == 1:
@@ -330,7 +331,7 @@ def bulk_update_operation_price(names):
 	for name in names:
 		try:
 			job_card = frappe.get_doc("Job Card", name)
-			if job_card.update_operation_price():
+			if job_card.update_operation_price(force_save=True):
 				updated_count += 1
 		except Exception as e:
 			frappe.log_error(f"Failed to update price for job card {name}: {str(e)}")

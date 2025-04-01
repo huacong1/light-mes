@@ -14,7 +14,7 @@ custom_fields = {
 			"fieldname": "tracking_section",
 			"fieldtype": "Section Break",
 			"insert_after": "process_loss_qty",
-			"label": "Tracking Details",
+			"label": "",
 			"modified": "2025-03-20 22:12:02.049024",
 			"name": "Job Card-tracking_section"
 		},		
@@ -35,6 +35,7 @@ custom_fields = {
 			"fieldname": "tracking_details",
 			"fieldtype": "Table",
 			"options": "Tracking Detail",
+			"depends_on": "eval:doc.tracking_details && doc.tracking_details.length",
 			"insert_after": "tracking_number",
 			"label": "Tracking Details",
 			"modified": "2025-03-20 22:12:02.049024",

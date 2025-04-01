@@ -19,7 +19,7 @@ frappe.ui.form.on("Job Card Scan Input", {
 		// });
 		frm.set_query("defect_code", "tracking_details", function (doc, cdt, cdn) {			
 			return {
-				query: "light_mes.light_mes.doctype.job_card_scan_input.job_card_scan_input.defect_code_query",
+				query: "light_mes.queries.defect_code_query",
 				filters: {
 					operation: frm.doc.operation,
 				},
@@ -27,7 +27,7 @@ frappe.ui.form.on("Job Card Scan Input", {
 		})
 		frm.set_query("employee", function () {			
 			return {
-				query: "light_mes.light_mes.doctype.job_card_scan_input.job_card_scan_input.employee_query",
+				query: "light_mes.queries.employee_query",
 				filters: {
 					operation: frm.doc.operation,
 				},
@@ -167,38 +167,48 @@ frappe.ui.form.on("Job Card Scan Input", {
 	},
 
     tracking_number: function (frm) {
-		if (frm.doc.tracking_number && frm.doc.tracking_number.length>4){
-			frm.doc.tracking_number = trimAllQuotes(frm.doc.tracking_number);			
-			let details = frm.doc.tracking_details;
-			let tracking_field = frm.get_field("tracking_number");
-			if (details.length && details.filter(
-					r => r.tracking_number===frm.doc.tracking_number ||
-						 r.parent_tracking_number===frm.doc.tracking_number
-				).length>0
-			){
-				tracking_field.set_description(__("Duplicate Scan"));
-				frm.set_value("tracking_number", "");
-			} else {
-				frm.call({
-					method: "get_tracking_number",
-					doc: frm.doc,
-					callback: function (r) {
+		// 两种场景
+		// tracking number 在 job card主表
+		// tracking number 在 tracking detail 明细表
+		frm.doc.tracking_number = trimAllQuotes(frm.doc.tracking_number);
+		let tracking_field = frm.get_field("tracking_number");
+		if (frm.doc.tracking_number && frm.doc.tracking_number.length>4){			
+			if (frm.doc.enable_tracking_detail){			
+				let details = frm.doc.tracking_details;				
+				if (details.length && details.filter(
+						r => r.tracking_number===frm.doc.tracking_number ||
+							r.parent_tracking_number===frm.doc.tracking_number
+					).length>0
+				){
+					tracking_field.set_description(__("Duplicate Scan"));
+					frm.set_value("tracking_number", "");
+					return;
+				}
+			}
+			
+			frm.call({
+				method: "get_tracking_number",
+				doc: frm.doc,
+				callback: function (r) {
+					if (frm.doc.enable_tracking_detail){			
 						refresh_field("tracking_details");
 						frm.set_value("tracking_number", "");
-						let msg;
-						if (r.exc){
-							msg = __("Scanned failed");
-						} else if (!r.message) {
-							msg = __("Scanned OK");
-						} else {
-							msg = r.message;
-						}
-						tracking_field.set_description(msg);
-						frm.trigger('show_dynamic_fields');
-					},
-				});
-			}						
-		}
+					} else {
+						refresh_field("tracking_number");
+					}
+					let msg;
+					if (r.exc){
+						msg = __("Scanned failed");
+					} else if (!r.message) {
+						msg = __("Scanned OK");
+					} else {
+						msg = r.message;
+					}
+					tracking_field.set_description(msg);
+					frm.trigger('show_dynamic_fields');
+				},
+			});
+		}							
 	},
 
 	create_tracking_numbers: function(frm){
@@ -224,7 +234,7 @@ frappe.ui.form.on("Job Card Scan Input", {
 									let child = frm.add_child("tracking_details");
 									child.tracking_number = tracking_number;
 								}
-								frm.set_value('rolls', tracking_number_list.length);
+								frm.set_value('tracking_qty', tracking_number_list.length);
 								frm.refresh_fields();
 								//refresh_field("tracking_details");
 								frappe.show_alert(__("Created tracking numbers OK"));
@@ -308,17 +318,17 @@ frappe.ui.form.on("Job Card Scan Input", {
 		);
 	},
 
-	rolls: function(frm){
-		if (frm.doc.rolls && frm.doc.conversion_factor){
-			frm.set_value("completed_qty", frm.doc.rolls * frm.doc.conversion_factor);
+	tracking_qty: function(frm){
+		if (frm.doc.tracking_qty && frm.doc.conversion_factor){
+			frm.set_value("total_completed_qty", frm.doc.tracking_qty * frm.doc.conversion_factor);
 		}
 	}
 });
 
 frappe.ui.form.on("Tracking Detail", {
 	tracking_number(frm){
-		frm.set_value('rolls', frm.doc.tracking_details.length);
-		frm.set_value('completed_qty') = frm.doc.rolls * frm.doc.conversion_factor;
+		frm.set_value('tracking_qty', frm.doc.tracking_details.length);
+		frm.set_value('total_completed_qty') = frm.doc.tracking_qty * frm.doc.conversion_factor;
 	}
 })
 

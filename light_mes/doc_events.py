@@ -7,14 +7,14 @@ def job_card_before_insert(doc, method):
         emp_list = frappe.get_all("Employee Group",
             filters = {"workstation": doc.workstation},
             fields = '`tabEmployee Group Table`.employee',
-            as_list = 1
+            pluck = "employee"
         )
         for emp in emp_list:
             doc.append("employee",
                 {
                     "parenttype": "Job Card",
                     "parentfield": "employee",
-                    "employee": emp[0]
+                    "employee": emp
                 }
             )
 
@@ -42,7 +42,11 @@ def sync_employees_user_permission(doc, method):
                     "user": user,
                     "allow": doc.doctype,
                     "for_value": doc.name
-                }).insert(ignore_permissions=True, ignore_if_duplicate=True)
+                }).insert(
+                    ignore_permissions=True, 
+                    ignore_if_duplicate=True,
+                    ignore_links=True
+                )
         for employee in (old_employees - new_employees):
             user = employee_user_map.get(employee)
             if user:
@@ -86,30 +90,36 @@ def item_validate(doc, method):
                 field = attribute_field_map.get(row.attribute)
                 if field:
                     doc.set(field, row.attribute_value)
+    if doc.variant_based_on == "Item Attribute" and doc.variant_of and frappe.flags.in_import:
+        sync_variant_item_name(doc)
+
+def sync_variant_item_name(doc):
+    from erpnext.controllers.item_variant  import make_variant_item_code
+    
+    variant = doc.as_dict()
+    variant.item_code = None # 让make_variant_item_code生成物料号与物料名，物料不需要用到而已
+    template_item_name = frappe.db.get_value("Item", doc.variant_of, "item_name")
+    make_variant_item_code(doc.variant_of, template_item_name, variant)
+    doc.item_name = variant.item_name
+
+
 
 def job_card_validate(doc, method):
     """根据计价方式计算实际人工成本、委外加工成本"""
-    if not doc.custom_service_price or not doc.custom_rate_type:
-        return
-        
-    if doc.custom_rate_type == "By Hour":
-        # 计时：成本 = 单价 * (实际工时分钟 / 60)
-        actual_time = doc.total_time_in_mins or 0
-        doc.custom_actual_labour_cost = flt(
-            doc.custom_service_price * actual_time / 60,
-            doc.precision("custom_actual_labour_cost")
-        )
-    elif doc.custom_rate_type == "By Qty":
-        # 计件：成本 = 单价 * 完成数量
-        completed_qty = doc.total_completed_qty or 0
-        doc.custom_actual_labour_cost = flt(
-            doc.custom_service_price * completed_qty,
-            doc.precision("custom_actual_labour_cost")
-        )
-    # elif doc.custom_rate_type == "Subcontracting":
-    #     # 委外：成本 = 单价 * 完成数量
-    #     completed_qty = doc.total_completed_qty or 0
-    #     doc.custom_actual_labour_cost = flt(
-    #         doc.custom_service_price * completed_qty,
-    #         doc.precision("custom_actual_labour_cost")
-    #     )
+    if doc.custom_rate_type and (not doc.custom_service_price or doc.has_value_changed("custom_service_price")):
+        doc.update_operation_price()
+
+    create_remaining_qty_job_card(doc)
+
+def create_remaining_qty_job_card(doc):
+    """
+    部分报工（修改生产数量），自动创建剩余数量job card
+    """
+
+    before_save = doc.get_doc_before_save()    
+    if before_save and before_save.for_quantity > doc.for_quantity:
+        new_doc = frappe.copy_doc(doc)
+        new_doc.time_logs = []
+        new_doc.for_quantity = before_save.for_quantity - doc.for_quantity
+        new_doc.tracking_number = None
+        new_doc.save(ignore_permissions=1)

@@ -27,7 +27,7 @@ def get_operation_price(product, strategy, operation, price_date=None):
 	price = 0
 	
 	# 只校验必填字段：工序和计价方式
-	if not strategy or not operation.operation or not operation.custom_rate_type:
+	if not strategy or not operation.operation:
 		return price
 	
 	# 如果未提供日期，使用当前日期
@@ -62,13 +62,13 @@ def get_operation_price(product, strategy, operation, price_date=None):
 		# 如果没有operation字段，无法匹配，返回0
 		return price
 	
-	# 必须要有 rate_type 字段
-	if meta.has_field("rate_type"):
-		matching_fields["rate_type"] = operation.custom_rate_type
-		all_fields.pop("rate_type", None)
-	else:
-		# 如果没有rate_type字段，无法匹配，返回0
-		return price
+	# # 必须要有 rate_type 字段
+	# if meta.has_field("rate_type"):
+	# 	matching_fields["rate_type"] = operation.custom_rate_type
+	# 	all_fields.pop("rate_type", None)
+	# else:
+	# 	# 如果没有rate_type字段，无法匹配，返回0
+	# 	return price
 	
 	# 可选字段：product
 	if meta.has_field("product") and product:

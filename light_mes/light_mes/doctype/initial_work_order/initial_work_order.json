@@ -1,0 +1,197 @@
+{
+ "actions": [],
+ "autoname": "autoincrement",
+ "creation": "2025-03-30 15:09:40.677102",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_kuz5",
+  "date",
+  "column_break_lnes",
+  "employee",
+  "column_break_gcnd",
+  "workstation",
+  "column_break_rrtj",
+  "company",
+  "items_section",
+  "work_orders",
+  "required_items_section",
+  "required_items",
+  "tracking_numbers_section",
+  "tracking_numbers",
+  "section_break_ktnh",
+  "status"
+ ],
+ "fields": [
+  {
+   "collapsible": 1,
+   "fieldname": "section_break_kuz5",
+   "fieldtype": "Section Break",
+   "label": "Basic Info"
+  },
+  {
+   "default": "Today",
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Date"
+  },
+  {
+   "fieldname": "column_break_lnes",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "items_section",
+   "fieldtype": "Section Break",
+   "label": "Work Orders"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "required_items_section",
+   "fieldtype": "Section Break",
+   "label": "Required Items"
+  },
+  {
+   "depends_on": "eval:doc.work_orders && doc.work_orders.length",
+   "fieldname": "required_items",
+   "fieldtype": "Table",
+   "no_copy": 1,
+   "options": "Initial Work Order Required Item",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.work_orders && doc.work_orders.length && doc.required_items && doc.required_items.length",
+   "fieldname": "tracking_numbers_section",
+   "fieldtype": "Section Break",
+   "label": "Tracking Numbers"
+  },
+  {
+   "fieldname": "tracking_numbers",
+   "fieldtype": "Table",
+   "options": "Initial Work Order Tracking Number"
+  },
+  {
+   "fieldname": "work_orders",
+   "fieldtype": "Table",
+   "options": "Initial Work Order Item"
+  },
+  {
+   "fieldname": "column_break_gcnd",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.work_orders && doc.work_orders.length",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "\nMaterial Transferred\nCompleted"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "section_break_ktnh",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "workstation",
+   "fieldtype": "Link",
+   "label": "Workstation",
+   "options": "Workstation"
+  },
+  {
+   "fieldname": "column_break_rrtj",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "ignore_user_permissions": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Employee",
+   "options": "Employee"
+  }
+ ],
+ "grid_page_length": 50,
+ "hide_toolbar": 1,
+ "index_web_pages_for_search": 1,
+ "links": [
+  {
+   "link_doctype": "Stock Entry",
+   "link_fieldname": "initial_work_order"
+  }
+ ],
+ "modified": "2025-04-01 09:18:31.077038",
+ "modified_by": "Administrator",
+ "module": "Light Mes",
+ "name": "Initial Work Order",
+ "naming_rule": "Autoincrement",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Manufacturing User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Manufacturing Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock User",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock Manager",
+   "share": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

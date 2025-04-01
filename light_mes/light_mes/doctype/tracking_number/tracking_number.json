@@ -8,11 +8,16 @@
  "field_order": [
   "tracking_number",
   "work_order",
+  "item_code",
+  "item_name",
   "tracking_number_barcode",
+  "qty",
   "column_break_gplp",
   "parent_tracking_number",
   "is_parent_tracking_number",
-  "child_count"
+  "is_printed",
+  "print",
+  "initial_work_order"
  ],
  "fields": [
   {
@@ -56,23 +61,57 @@
    "read_only": 1
   },
   {
-   "depends_on": "eval:doc.is_parent_tracking_number",
-   "fieldname": "child_count",
-   "fieldtype": "Int",
-   "label": "Child Count",
-   "non_negative": 1,
-   "print_hide": 1
-  },
-  {
    "fieldname": "tracking_number_barcode",
    "fieldtype": "Barcode",
    "label": "Tracking Number Barcode"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_printed",
+   "fieldtype": "Check",
+   "label": "Is Printed"
+  },
+  {
+   "fieldname": "print",
+   "fieldtype": "Button",
+   "label": "Print"
+  },
+  {
+   "fetch_from": "work_order.production_item",
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Item Code",
+   "options": "Item"
+  },
+  {
+   "fetch_from": "work_order.item_name",
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Item Name"
+  },
+  {
+   "default": "1",
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Qty",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "initial_work_order",
+   "fieldtype": "Link",
+   "label": "Initial Work Order",
+   "options": "Initial Work Order"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-03-22 11:55:40.188363",
+ "modified": "2025-03-31 07:17:48.670300",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Tracking Number",

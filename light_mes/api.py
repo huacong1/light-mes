@@ -56,7 +56,7 @@ def employee_query(doctype, txt, searchfield, start, page_len, filters):
 
 
 @frappe.whitelist()
-def generate_tracking_numbers(work_order, count=1):
+def generate_tracking_numbers(work_order, count=1, arg={}):
     """
     为工单生成多个追踪号
     """
@@ -73,11 +73,13 @@ def generate_tracking_numbers(work_order, count=1):
         frappe.throw(_("{0} over max allowed 1000").format((start_number + count)))
     tracking_numbers = []    
     for i in range(1, count + 1):
-        doc = frappe.get_doc({
+        doc_dict = {
             "doctype": "Tracking Number",
             "work_order": work_order,
             "tracking_number": f"{work_order}-{str(start_number+i).zfill(3)}"
-        }).insert()
+        }
+        doc_dict.update(arg)
+        doc = frappe.get_doc(doc_dict).insert()
         tracking_numbers.append(doc.name)
 
     return tracking_numbers

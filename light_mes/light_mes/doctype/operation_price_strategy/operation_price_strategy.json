@@ -12,6 +12,7 @@
  ],
  "fields": [
   {
+   "description": "Doctypes with at least 4 fields operation, service_price, from_date, to_date",
    "fieldname": "price_doctype",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -42,7 +43,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-03-26 17:17:35.823303",
+ "modified": "2025-04-01 17:41:17.780795",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Operation Price Strategy",

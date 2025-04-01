@@ -15,6 +15,7 @@
   "column_break_4",
   "operation",
   "tracking_type",
+  "enable_tracking_detail",
   "dynamic_fields",
   "workstation_type",
   "workstation",
@@ -28,8 +29,8 @@
   "fetch_tracking_numbers",
   "tracking_details",
   "section_break_gjee",
-  "completed_qty",
-  "rolls",
+  "total_completed_qty",
+  "tracking_qty",
   "column_break_imdj",
   "defect_qty",
   "conversion_factor",
@@ -154,6 +155,7 @@
    "options": "Barcode"
   },
   {
+   "depends_on": "eval:doc.enable_tracking_detail",
    "fieldname": "tracking_details",
    "fieldtype": "Table",
    "label": "Tracking Details",
@@ -169,12 +171,6 @@
    "read_only": 1
   },
   {
-   "default": "0",
-   "fieldname": "completed_qty",
-   "fieldtype": "Float",
-   "label": "Good Pieces Qty"
-  },
-  {
    "fieldname": "section_break_hudj",
    "fieldtype": "Section Break"
   },
@@ -185,12 +181,6 @@
    "fieldtype": "Float",
    "hidden": 1,
    "label": "Plan Qty"
-  },
-  {
-   "fieldname": "rolls",
-   "fieldtype": "Int",
-   "label": "Rolls",
-   "read_only": 1
   },
   {
    "default": "1",
@@ -231,12 +221,32 @@
    "label": "Employees",
    "options": "Assigned Employee",
    "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_tracking_detail",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Enable Tracking Detail"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_completed_qty",
+   "fieldtype": "Float",
+   "label": "Good Pieces Qty"
+  },
+  {
+   "depends_on": "eval:doc.enable_tracking_detail",
+   "fieldname": "tracking_qty",
+   "fieldtype": "Int",
+   "label": "Tracking Qty",
+   "read_only": 1
   }
  ],
  "hide_toolbar": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-03-20 10:30:35.893603",
+ "modified": "2025-03-31 22:34:54.229003",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Job Card Scan Input",
