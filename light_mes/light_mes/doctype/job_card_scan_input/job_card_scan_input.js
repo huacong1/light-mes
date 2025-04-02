@@ -139,7 +139,7 @@ frappe.ui.form.on("Job Card Scan Input", {
 		if (doc.employee && doc.operation){
 			frappe.db.get_value("Employee", doc.employee,
 				"first_name",
-				(r) => {frm.page.set_title(frm.page.title + "  " + r.first_name + "  " + doc.operation)}
+				(r) => {frm.page.set_title(__("Job Card Scan Input") + "  " + r.first_name + "  " + doc.operation)}
 			);			
 		}
 	},
