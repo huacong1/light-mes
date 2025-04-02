@@ -6,8 +6,18 @@ frappe.ui.form.on("Initial Work Order", {
 		if (frm.doc.status == "Manufacture"){
 			frm.set_read_only();
 		}
+
         if (frm.is_new() && frm.doc.work_orders && frm.doc.work_orders.length===0){
             frm.add_child("work_orders");
+        }
+
+        if (frm.is_new()){
+            frappe.db.get_value("Employee", {"user_id": frappe.session.user},
+				"name",
+				(r) => {
+                    r && frm.set_value("employee", r.name);
+                }
+			);
         }
         
 		frm.set_query('work_order', "work_orders", function(){

@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"LHnHx7LRCo\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">\u8f7bMES</span>\",\"col\":12}},{\"id\":\"eobMAOMcnI\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Wip Transfer\",\"col\":3}},{\"id\":\"zeWrF7bBip\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"PVacnHvc6u\",\"type\":\"card\",\"data\":{\"card_name\":\"\u4e3b\u6570\u636e\",\"col\":4}},{\"id\":\"YgDKnqGnEa\",\"type\":\"card\",\"data\":{\"card_name\":\"\u4ea4\u6613\",\"col\":4}},{\"id\":\"E6yHvQ9tjL\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}}]",
+ "content": "[{\"id\":\"LHnHx7LRCo\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">\u8f7bMES</span>\",\"col\":12}},{\"id\":\"cpOYolI8j-\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Employee Production Wage\",\"col\":3}},{\"id\":\"tBBk4969y8\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Job Card Scan Input\",\"col\":3}},{\"id\":\"l4fxo_Y9Ng\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Initial Work Order\",\"col\":3}},{\"id\":\"eobMAOMcnI\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Wip Transfer\",\"col\":3}},{\"id\":\"zeWrF7bBip\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"PVacnHvc6u\",\"type\":\"card\",\"data\":{\"card_name\":\"\u4e3b\u6570\u636e\",\"col\":4}},{\"id\":\"YgDKnqGnEa\",\"type\":\"card\",\"data\":{\"card_name\":\"\u4ea4\u6613\",\"col\":4}},{\"id\":\"E6yHvQ9tjL\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}}]",
  "creation": "2025-03-12 13:59:22.296080",
  "custom_blocks": [],
  "docstatus": 0,
@@ -150,7 +150,7 @@
    "type": "Link"
   }
  ],
- "modified": "2025-03-30 15:44:36.584060",
+ "modified": "2025-04-02 14:54:55.832216",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Light MES",
@@ -178,8 +178,30 @@
   {
    "color": "Grey",
    "doc_view": "List",
+   "label": "Employee Production Wage",
+   "link_to": "Employee Production Wage",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
    "label": "Wip Transfer",
    "link_to": "Wip Transfer",
+   "stats_filter": "[]",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Job Card Scan Input",
+   "link_to": "Job Card Scan Input",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Initial Work Order",
+   "link_to": "Initial Work Order",
    "stats_filter": "[]",
    "type": "DocType"
   }

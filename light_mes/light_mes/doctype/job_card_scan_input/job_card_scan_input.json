@@ -71,6 +71,7 @@
    "depends_on": "eval:doc.work_order",
    "fieldname": "operation",
    "fieldtype": "Link",
+   "hidden": 1,
    "in_list_view": 1,
    "label": "Operation",
    "options": "Operation"
@@ -86,6 +87,7 @@
    "depends_on": "eval:doc.work_order",
    "fieldname": "workstation",
    "fieldtype": "Link",
+   "hidden": 1,
    "in_list_view": 1,
    "label": "Workstation",
    "options": "Workstation"
@@ -246,7 +248,7 @@
  "hide_toolbar": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-03-31 22:34:54.229003",
+ "modified": "2025-04-02 10:49:54.662018",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Job Card Scan Input",

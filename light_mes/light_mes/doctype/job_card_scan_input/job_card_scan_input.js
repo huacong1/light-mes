@@ -136,6 +136,12 @@ frappe.ui.form.on("Job Card Scan Input", {
 		){
 			hide_grid_columns(frm, ["combine_id"], "tracking_details", 0)
 		}
+		if (doc.employee && doc.operation){
+			frappe.db.get_value("Employee", doc.employee,
+				"first_name",
+				(r) => {frm.page.set_title(frm.page.title + "  " + r.first_name + "  " + doc.operation)}
+			);			
+		}
 	},
 
     refresh: function (frm) {

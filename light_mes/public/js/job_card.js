@@ -170,10 +170,14 @@ frappe.ui.form.on('Job Card', {
             frm.call({
                 doc: frm.doc,
                 method: 'update_operation_price',
+                args: {
+                    force_save: 1
+                },
                 freeze: true,
                 freeze_message: __('Updating price...'),
                 callback: function(r) {
                     frm.reload_doc();
+                    frappe.show_alert(__("Updated Job Card Service Price OK"));
                 }
             });
         }, __('Actions'));

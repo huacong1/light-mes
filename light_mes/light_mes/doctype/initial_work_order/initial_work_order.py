@@ -62,20 +62,24 @@ class InitialWorkOrder(Document):
 				).run(pluck=1)
 				if jc_data:				
 					job_card_doc = frappe.get_doc("Job Card", jc_data[0])
-					job_card_doc.update({
-						"workstation": self.workstation,
-						"tracking_number": row.tracking_number
-					})
 					job_card_doc.time_logs=[]
 					job_card_doc.employee = []
+
+					job_card_doc.tracking_number = row.tracking_number
+					if self.workstation:
+						job_card_doc.workstation = self.workstation
 					if self.employee:
 						job_card_doc.append("employee", {"employee": self.employee})
 					job_card_doc.append("time_logs", {"completed_qty": row.qty})
 					job_card_doc.for_quantity = row.qty
 					job_card_doc.save()
-
 					row.job_card = job_card_doc.name				
 
+	def on_submit(self):
+		for row in self.tracking_numbers:
+			if row.job_card:
+				job_card_doc = frappe.get_doc("Job Card", row.job_card)
+				job_card_doc.submit()
 
 @frappe.whitelist()
 def create_stock_entry(docname, purpose, is_return=0):

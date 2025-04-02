@@ -69,8 +69,10 @@ def get_initial_work_order_batch_no(doctype=None, txt=None, searchfield=None, st
     ).on(se.name == sed.parent
     ).where(
         (se.initial_work_order == initial_work_order) &
+        (se.docstatus == 1) &
         (sed.batch_no.notnull())
     ).select(sed.batch_no
+    ).distinct(
     ).run()
     
     return batch_nos

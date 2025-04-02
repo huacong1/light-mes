@@ -120,6 +120,7 @@ def create_remaining_qty_job_card(doc):
     if before_save and before_save.for_quantity > doc.for_quantity:
         new_doc = frappe.copy_doc(doc)
         new_doc.time_logs = []
-        new_doc.for_quantity = before_save.for_quantity - doc.for_quantity
+        new_doc.for_quantity = before_save.for_quantity - doc.for_quantity        
         new_doc.tracking_number = None
+        new_doc.flags.ignore_mandatory = True
         new_doc.save(ignore_permissions=1)

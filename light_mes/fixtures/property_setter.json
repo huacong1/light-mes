@@ -7,7 +7,7 @@
        "field_name":"employee",
        "property":"ignore_user_permissions",
        "property_type":"Check",
-       "value":"1",
+       "value": 1,
        "doctype":"Property Setter"
     },
     {
@@ -19,7 +19,19 @@
        "field_name":"employee",
        "property":"ignore_user_permissions",
        "property_type":"Check",
-       "value":"1",
+       "value": 1,
        "doctype":"Property Setter"
-    }
+    },
+    {
+      "name":"Work Order Operation-operation-ignore_user_permissions",
+      "modified":"2025-04-2 19:44:05.968294",
+      "modified_by":"fisher@abc.com",
+      "doctype_or_field":"DocField",
+      "doc_type":"Work Order Operation",
+      "field_name":"operation",
+      "property":"ignore_user_permissions",
+      "property_type":"Check",
+      "value": 1,
+      "doctype":"Property Setter"
+   }
  ]

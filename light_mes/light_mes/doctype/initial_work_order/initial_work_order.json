@@ -20,7 +20,8 @@
   "tracking_numbers_section",
   "tracking_numbers",
   "section_break_ktnh",
-  "status"
+  "status",
+  "amended_from"
  ],
  "fields": [
   {
@@ -117,26 +118,40 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Employee",
-   "options": "Employee"
+   "options": "Employee",
+   "reqd": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Initial Work Order",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
   }
  ],
  "grid_page_length": 50,
  "hide_toolbar": 1,
  "index_web_pages_for_search": 1,
+ "is_submittable": 1,
  "links": [
   {
    "link_doctype": "Stock Entry",
    "link_fieldname": "initial_work_order"
   }
  ],
- "modified": "2025-04-01 09:18:31.077038",
- "modified_by": "Administrator",
+ "modified": "2025-04-02 16:55:43.789832",
+ "modified_by": "fisher@abc.com",
  "module": "Light Mes",
  "name": "Initial Work Order",
  "naming_rule": "Autoincrement",
  "owner": "Administrator",
  "permissions": [
   {
+   "amend": 1,
+   "cancel": 1,
    "create": 1,
    "delete": 1,
    "email": 1,
@@ -146,6 +161,7 @@
    "report": 1,
    "role": "System Manager",
    "share": 1,
+   "submit": 1,
    "write": 1
   },
   {
@@ -158,6 +174,7 @@
    "report": 1,
    "role": "Manufacturing User",
    "share": 1,
+   "submit": 1,
    "write": 1
   },
   {
@@ -170,6 +187,7 @@
    "report": 1,
    "role": "Manufacturing Manager",
    "share": 1,
+   "submit": 1,
    "write": 1
   },
   {
@@ -191,6 +209,7 @@
    "share": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []
