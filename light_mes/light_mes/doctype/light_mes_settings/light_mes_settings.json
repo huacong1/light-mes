@@ -12,6 +12,7 @@
   "enable_meter_per_roll",
   "enable_spec_product_type",
   "enable_auto_consumption",
+  "enable_time_in_mins",
   "section_break_xoek",
   "tax_rate"
  ],
@@ -70,12 +71,19 @@
    "fieldname": "enable_spec_product_type",
    "fieldtype": "Check",
    "label": "Enable Spec Product Type"
+  },
+  {
+   "default": "0",
+   "description": "Allow input time_in_mins in time log",
+   "fieldname": "enable_time_in_mins",
+   "fieldtype": "Check",
+   "label": "Enable time_in_mins"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-03-26 17:51:16.779969",
+ "modified": "2025-04-02 22:59:48.720387",
  "modified_by": "Administrator",
  "module": "Light Mes",
  "name": "Light Mes Settings",
@@ -92,6 +100,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []

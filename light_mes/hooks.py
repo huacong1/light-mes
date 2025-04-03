@@ -40,6 +40,7 @@ doc_events = {
  		"validate": "light_mes.doc_events.item_validate"
 	},
     "Job Card": {
+	    "before_validate": "light_mes.doc_events.job_card_before_insert",
 		"before_insert": "light_mes.doc_events.job_card_before_insert",
         "validate": "light_mes.doc_events.job_card_validate",	
 	},

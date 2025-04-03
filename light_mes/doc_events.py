@@ -1,5 +1,5 @@
 import frappe
-from light_mes.api import has_enable_workstation_employee_group_link
+from light_mes.api import has_enable_workstation_employee_group_link, get_cached_value
 from frappe.utils import flt
 
 def job_card_before_insert(doc, method):
@@ -102,10 +102,17 @@ def sync_variant_item_name(doc):
     make_variant_item_code(doc.variant_of, template_item_name, variant)
     doc.item_name = variant.item_name
 
-
+def job_card_before_validate(doc, method):
+    if get_cached_value("enable_time_in_mins"):
+        doc.time_in_mins_map = {r.name:r.time_in_mins for r in doc.time_logs}
 
 def job_card_validate(doc, method):
     """根据计价方式计算实际人工成本、委外加工成本"""
+    if (get_cached_value("enable_time_in_mins") and hasattr(doc, "time_in_mins_map") and 
+        doc.time_in_mins_map and doc.time_logs
+    ):
+        doc.total_time_in_mins = sum(doc.time_in_mins_map.get(d.name, 0) for d in doc.time_logs)
+        
     if doc.custom_rate_type and (not doc.custom_service_price or doc.has_value_changed("custom_service_price")):
         doc.update_operation_price()
 

@@ -4,7 +4,8 @@
 import frappe
 from frappe.model.document import Document
 from frappe.custom.doctype.custom_field.custom_field import create_custom_field
-
+from frappe.custom.doctype.property_setter.property_setter import (
+	make_property_setter, delete_property_setter)
 
 custom_fields = {
 	'enable_tracking_number': [
@@ -178,7 +179,8 @@ custom_fields = {
 			"modified": "2025-03-26 22:15:02.049023",
 			"name": "Job Card-product_type"
 		},							
-	]
+	],
+	"enable_time_in_mins":[]
 }
 
 
@@ -191,7 +193,13 @@ class LightMesSettings(Document):
 				if self.get(key):
 					self.create_custom_fields(key)
 				else:
-					self.remove_custom_fields(key)		
+					self.remove_custom_fields(key)
+		if (not before_save or before_save.enable_time_in_mins != self.enable_time_in_mins):
+			if self.enable_time_in_mins:
+				make_property_setter("Job Card Time Log", "time_in_mins", "read_only", 0, "Check")
+			else:
+				delete_property_setter("Job Card Time Log", "read_only", "time_in_mins")
+					
 
 	def create_custom_fields(self, key):
 		fields = custom_fields.get(key) or []
