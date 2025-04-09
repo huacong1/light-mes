@@ -18,6 +18,11 @@ class InitialWorkOrder(Document):
 	def update_required_items(self):
 		before_save = self.get_doc_before_save()
 		key = "work_orders"
+		first_opertaion = frappe.db.get_value("Work Order Operation", 
+			{
+				"parent": self.work
+			}
+		)
 		if self.work_orders and (not before_save or before_save.get(key) != self.get(key)):
 			woi = frappe.qb.DocType("Work Order Item")
 			data = frappe.qb.from_(woi

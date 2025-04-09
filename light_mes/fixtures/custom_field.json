@@ -1059,5 +1059,17 @@
         "modified": "2025-03-30 21:04:44.562661",
         "module": "Light Mes",
         "name": "Stock Entry-initial_work_order"
+    },
+    {
+        "doctype": "Custom Field",
+        "dt": "Item Attribute",
+        "fieldname": "item_custom_field",
+        "fieldtype": "Link",
+        "options": "Custom Field",
+        "insert_after": "disabled",
+        "label": "Item Custom Field",
+        "modified": "2025-04-09 21:04:44.562663",
+        "module": "Light Mes",
+        "name": "Item Attribute-item_custom_field"
     }
    ]   
