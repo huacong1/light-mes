@@ -81,6 +81,8 @@ class InitialWorkOrder(Document):
 					row.job_card = job_card_doc.name				
 
 	def on_submit(self):
+		if not self.tracking_numbers:
+			frappe.throw(_("Please maintain tracking numbers before submit"))
 		for row in self.tracking_numbers:
 			if row.job_card:
 				job_card_doc = frappe.get_doc("Job Card", row.job_card)

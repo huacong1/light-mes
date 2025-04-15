@@ -196,3 +196,4 @@ Employee Production Wage,员工生产工资报表
 Enable time_in_mins,允许工序卡中实际工时可编辑
 Allow input time_in_mins in time log,允许工序卡中可手工直接输入工时
 User Employee Group,用户员工组
+Please maintain tracking numbers before submit,提交前请先维护(生成)追踪号明细

@@ -229,7 +229,8 @@ class JobCardScanInput(Document):
 							"docstatus": 0
 						},
 						["name as job_card", "for_quantity", "total_completed_qty"], as_dict = 1)
-						self.update(job_card_data)
+						if job_card_data:
+							self.update(job_card_data)
 						if last_completed_qty:
 							self.for_quantity = last_completed_qty
 							self.total_completed_qty = last_completed_qty										

@@ -13,6 +13,7 @@ doctype_js = {
     "Job Card": "public/js/job_card.js",
     "Purchase Invoice": "public/js/purchase_invoice.js",
     "Work Order": "public/js/work_order.js",
+    "Stock Entry": "public/js/stock_entry.js",
 }
 
 doctype_list_js = {
