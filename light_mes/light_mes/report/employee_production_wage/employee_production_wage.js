@@ -7,7 +7,12 @@ frappe.query_reports["Employee Production Wage"] = {
 			fieldname: "employee",
 			label: __("Employee"),
             fieldtype: "Link",
-			options: "Employee"
+			options: "Employee",
+			get_query: () => {
+				return {
+					query: "light_mes.light_mes.report.employee_production_wage.employee_production_wage.employee_query",					
+				};
+			},
 		},
 		{
 			fieldname:"operation",
@@ -47,7 +52,9 @@ frappe.query_reports["Employee Production Wage"] = {
 	],
 	onload: function(report) {		
 		// set current user default employee			
-		frappe.db.get_list('Employee', 	{pluck: "name"})
+		frappe.call({
+			method: "light_mes.light_mes.report.employee_production_wage.employee_production_wage.get_allowed_employees"
+		})
 		.then((r)=>{
 			let df =frappe.query_report.get_filter("employee");
 			if (r && r.length){				

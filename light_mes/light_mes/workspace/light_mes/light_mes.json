@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"LHnHx7LRCo\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">\u8f7bMES</span>\",\"col\":12}},{\"id\":\"cpOYolI8j-\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Employee Production Wage\",\"col\":3}},{\"id\":\"tBBk4969y8\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Job Card Scan Input\",\"col\":3}},{\"id\":\"l4fxo_Y9Ng\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Initial Work Order\",\"col\":3}},{\"id\":\"eobMAOMcnI\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Wip Transfer\",\"col\":3}},{\"id\":\"zeWrF7bBip\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"PVacnHvc6u\",\"type\":\"card\",\"data\":{\"card_name\":\"\u4e3b\u6570\u636e\",\"col\":4}},{\"id\":\"YgDKnqGnEa\",\"type\":\"card\",\"data\":{\"card_name\":\"\u4ea4\u6613\",\"col\":4}},{\"id\":\"E6yHvQ9tjL\",\"type\":\"card\",\"data\":{\"card_name\":\"Settings\",\"col\":4}}]",
+ "content": "[{\"id\":\"LHnHx7LRCo\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">\u8f7bMES</span>\",\"col\":12}},{\"id\":\"cpOYolI8j-\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Employee Production Wage\",\"col\":3}},{\"id\":\"tBBk4969y8\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Job Card Scan Input\",\"col\":3}},{\"id\":\"l4fxo_Y9Ng\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Initial Work Order\",\"col\":3}},{\"id\":\"eobMAOMcnI\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Wip Transfer\",\"col\":3}},{\"id\":\"zeWrF7bBip\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"PVacnHvc6u\",\"type\":\"card\",\"data\":{\"card_name\":\"\u4e3b\u6570\u636e\",\"col\":4}},{\"id\":\"YgDKnqGnEa\",\"type\":\"card\",\"data\":{\"card_name\":\"\u4ea4\u6613\",\"col\":4}},{\"id\":\"E6yHvQ9tjL\",\"type\":\"card\",\"data\":{\"card_name\":\"\u8bbe\u7f6e\",\"col\":4}}]",
  "creation": "2025-03-12 13:59:22.296080",
  "custom_blocks": [],
  "docstatus": 0,
@@ -15,8 +15,8 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Settings",
-   "link_count": 1,
+   "label": "\u4ea4\u6613",
+   "link_count": 4,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -24,9 +24,39 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Light Mes Settings",
+   "label": "\u751f\u4ea7\u5de5\u5355",
    "link_count": 0,
-   "link_to": "Light Mes Settings",
+   "link_to": "Work Order",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Initial Work Order",
+   "link_count": 0,
+   "link_to": "Initial Work Order",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u5de5\u5e8f\u5361",
+   "link_count": 0,
+   "link_to": "Job Card",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u626b\u7801\u62a5\u5de5",
+   "link_count": 0,
+   "link_to": "Job Card Scan Input",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -83,7 +113,7 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Operation Price Strategy",
+   "label": "\u5de5\u5e8f\u53d6\u4ef7\u7b56\u7565",
    "link_count": 0,
    "link_to": "Operation Price Strategy",
    "link_type": "DocType",
@@ -93,7 +123,7 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Product Operation Price",
+   "label": "\u4ea7\u54c1\u5de5\u5e8f\u4ef7\u683c",
    "link_count": 0,
    "link_to": "Product Operation Price",
    "link_type": "DocType",
@@ -103,8 +133,8 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "\u4ea4\u6613",
-   "link_count": 4,
+   "label": "\u8bbe\u7f6e",
+   "link_count": 2,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -112,9 +142,9 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "\u751f\u4ea7\u5de5\u5355",
+   "label": "\u8f7bMes\u8bbe\u7f6e",
    "link_count": 0,
-   "link_to": "Work Order",
+   "link_to": "Light Mes Settings",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -122,36 +152,16 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Initial Work Order",
+   "label": "User Employee Group",
    "link_count": 0,
-   "link_to": "Initial Work Order",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "\u5de5\u5e8f\u5361",
-   "link_count": 0,
-   "link_to": "Job Card",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "\u626b\u7801\u62a5\u5de5",
-   "link_count": 0,
-   "link_to": "Job Card Scan Input",
+   "link_to": "User Employee Group",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
   }
  ],
- "modified": "2025-04-02 14:54:55.832216",
- "modified_by": "Administrator",
+ "modified": "2025-04-14 17:21:50.827159",
+ "modified_by": "fisher@abc.com",
  "module": "Light Mes",
  "name": "Light MES",
  "number_cards": [],
@@ -180,6 +190,7 @@
    "doc_view": "List",
    "label": "Employee Production Wage",
    "link_to": "Employee Production Wage",
+   "report_ref_doctype": "Job Card",
    "type": "Report"
   },
   {

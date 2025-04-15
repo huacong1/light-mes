@@ -188,9 +188,8 @@ def get_data(filters, employee_job_card_level = False):
         query = query.where(jc.workstation ==workstation)
     if filters.operation:
         query = query.where(jc.workstation==filters.operation)
-    employee = filters.employee
-    if employee:
-        query = query.where(emp.name == employee)
+    employees = [filters.employee] if filters.employee else get_allowed_employees()
+    query = query.where(emp.name.isin(employees))
     
     data = query.run(as_dict = True)
     for d in data:
@@ -210,3 +209,39 @@ def get_period(in_date, summary_level):
     elif summary_level == 'Year':
         res = _('Y {0}').format(in_date.year)
     return res
+
+@frappe.whitelist()
+def get_allowed_employees():
+    employees = frappe.db.get_list('Employee', pluck="name")
+    user_employee_group = frappe.qb.DocType("User Employee Group")
+    employee_group_table = frappe.qb.DocType("Employee Group Table")
+
+    data = frappe.qb.from_(user_employee_group
+    ).join(employee_group_table
+    ).on(user_employee_group.employee_group == employee_group_table.parent
+    ).where(
+        user_employee_group.user == frappe.session.user
+    ).select(
+        employee_group_table.employee
+    ).run(pluck="employee")
+
+    employees.extend(data)
+    employees=set(employees)
+    return employees
+
+@frappe.whitelist()
+@frappe.validate_and_sanitize_search_inputs
+def employee_query(doctype, txt, searchfield, start, page_len, filters):
+    employees = get_allowed_employees()
+    data = frappe.get_all("Employee", 
+        filters={"name": ("in", employees)},
+        or_filters = ({
+                "name":("like", f"%{txt}%"),
+                "first_name":("like", f"%{txt}%")    
+            } if txt else {}
+        ),
+        fields=["name", "first_name"],
+        as_list=1
+    )
+
+    return data
