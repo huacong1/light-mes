@@ -5,9 +5,6 @@ from erpnext.controllers.queries import get_fields
 import json
 
 
-@frappe.whitelist()
-def has_enable_workstation_employee_group_link():
-    return get_cached_value("enable_workstation_employee_group_link")
 
 def get_cached_value(key, settings='Light Mes Settings'):
     def get_value():

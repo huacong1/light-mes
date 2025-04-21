@@ -13,7 +13,9 @@ def execute(filters=None):
         filters = {}
 
     columns = get_columns(filters)
-    data = get_data(filters, employee_job_card_level=True)    
+    # 获取表头多个员工（分组报工）与每个员工在实际工时记录上两种情况的数据
+    data = get_data(filters)
+    data.extend(get_data(filters, employee_job_card_level = True))       
     data = sorted(data, key=lambda r: (r['period'], r['workstation']))
     summary_level = filters.get('summary_level')
     data = summarize(summary_level, data)

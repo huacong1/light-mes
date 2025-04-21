@@ -45,10 +45,10 @@ frappe.ui.form.on("Job Card Scan Input", {
 	onload(frm){
 		// 设置员工，工序，工站默认值，如果仅有一个值，隐藏字段
 		[
-			["Employee", "employee"],
-		 	["Operation", "operation"],
-			["Workstation", "workstation"]
-		].forEach(r => set_field_default_value(frm, r[0], r[1]));
+			["Employee", "employee", {user_id: frappe.session.user}],
+		 	["Operation", "operation", {}],
+			["Workstation", "workstation", {}]
+		].forEach(r => set_field_default_value(frm, r[0], r[1], r[2]));
 		// 是否不是生成追踪号的工序，直接隐藏工单号字段，即只支持扫追踪号模式
 	},
 
@@ -139,7 +139,17 @@ frappe.ui.form.on("Job Card Scan Input", {
 		if (doc.employee && doc.operation){
 			frappe.db.get_value("Employee", doc.employee,
 				"first_name",
-				(r) => {frm.page.set_title(__("Job Card Scan Input") + "  " + r.first_name + "  " + doc.operation + "  " + doc.item_name)}
+				(r) => {
+					const titleParts = [
+						__("Job Card Scan Input"),
+						(r && r.first_name) || '',
+						doc.operation || '',
+						doc.item_name || ''
+					].filter(Boolean); // 自动过滤空字符串
+					
+					frm.page.set_title(titleParts.join("  "));
+					//frm.page.set_title(__("Job Card Scan Input") + "  " + r.first_name + "  " + doc.operation + "  " + doc.item_name)
+				}
 			);			
 		}
 	},
@@ -522,13 +532,13 @@ function hide_grid_columns(frm, fields, table_field, hidden) {
 	grid.reset_grid();
 }
 
-function set_field_default_value(frm, doctype, field){
+function set_field_default_value(frm, doctype, field, filters){
 	frappe.call({
 		method: "frappe.client.get_list",
-		args: {doctype: doctype},
+		args: {doctype: doctype, filters: filters},
 		callback: function(r){
 			let values = r.message;
-			if (values && values.length===1){
+			if (values && values.length){
 				frm.set_value(field, values[0].name);
 				if (field=="operation"){
 					frappe.db.get_value("Operation", frm.doc.operation,
@@ -536,7 +546,7 @@ function set_field_default_value(frm, doctype, field){
 						(res) => {frm.set_value("tracking_type", res.tracking_type)}
 					);
 				}
-				frm.set_df_property(field, "hidden", 1);
+				values.length===1 && frm.set_df_property(field, "hidden", 1);
 				refresh_field(field);
 			}
 		}

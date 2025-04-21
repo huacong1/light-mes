@@ -1,22 +1,10 @@
 import frappe
-from light_mes.api import has_enable_workstation_employee_group_link, get_cached_value
+from light_mes.api import (
+    generate_tracking_numbers,  
+    get_cached_value
+)
 from frappe.utils import flt
 
-def job_card_before_insert(doc, method):
-    if has_enable_workstation_employee_group_link():
-        emp_list = frappe.get_all("Employee Group",
-            filters = {"workstation": doc.workstation},
-            fields = '`tabEmployee Group Table`.employee',
-            pluck = "employee"
-        )
-        for emp in emp_list:
-            doc.append("employee",
-                {
-                    "parenttype": "Job Card",
-                    "parentfield": "employee",
-                    "employee": emp
-                }
-            )
 
 def sync_employees_user_permission(doc, method):
     """
@@ -37,16 +25,21 @@ def sync_employees_user_permission(doc, method):
         for employee in (new_employees - old_employees):
             user = employee_user_map.get(employee)
             if user:
-                frappe.get_doc({
-                    "doctype": "User Permission",
+                if not frappe.db.exists("User Permission", {
                     "user": user,
                     "allow": doc.doctype,
                     "for_value": doc.name
-                }).insert(
-                    ignore_permissions=True, 
-                    ignore_if_duplicate=True,
-                    ignore_links=True
-                )
+                }):
+                    frappe.get_doc({
+                        "doctype": "User Permission",
+                        "user": user,
+                        "allow": doc.doctype,
+                        "for_value": doc.name
+                    }).insert(
+                        ignore_permissions=True, 
+                        ignore_if_duplicate=True,
+                        ignore_links=True
+                    )                
         for employee in (old_employees - new_employees):
             user = employee_user_map.get(employee)
             if user:
@@ -66,6 +59,24 @@ def work_order_validate(doc, method):
                 break
         if meter and roll:
             doc.meter_per_roll = meter / roll
+
+def work_order_on_submit(doc, method):
+    if doc.operations and get_cached_value("work_order_is_tracking_number"):
+        tracking_doc = frappe.new_doc("Tracking Number")
+        tracking_doc.update({
+            "tracking_number": doc.name,
+            "work_order": doc.name,
+            "item_code": doc.production_item,
+            "item_name": doc.item_name,
+            "qty": doc.qty
+        })
+        tracking_doc.insert(ignore_permissions=True)
+        frappe.db.set_value("Job Card", {
+            "work_order": doc.name,
+            "docstatus": 0,
+            "tracking_number": ("is", "not set")
+        }, "tracking_number", doc.name
+        )
 
 def item_validate(doc, method):
     """
@@ -116,9 +127,7 @@ def job_card_validate(doc, method):
     if doc.custom_rate_type and (not doc.custom_service_price or doc.has_value_changed("custom_service_price")):
         doc.update_operation_price()
 
-    create_remaining_qty_job_card(doc)
-
-def create_remaining_qty_job_card(doc):
+def create_remaining_qty_job_card(doc, method):
     """
     部分报工（修改生产数量），自动创建剩余数量job card
     """
@@ -128,6 +137,6 @@ def create_remaining_qty_job_card(doc):
         new_doc = frappe.copy_doc(doc)
         new_doc.time_logs = []
         new_doc.for_quantity = before_save.for_quantity - doc.for_quantity        
-        new_doc.tracking_number = None
+        #new_doc.tracking_number = None  #这个还要再想想
         new_doc.flags.ignore_mandatory = True
         new_doc.save(ignore_permissions=1)

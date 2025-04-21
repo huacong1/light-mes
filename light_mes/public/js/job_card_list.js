@@ -1,6 +1,6 @@
 frappe.listview_settings['Job Card'] = {
     onload: function (listview) {
-        frappe.db.get_single_value("Light Mes Settings", "enable_tracking_number")
+        frappe.db.get_single_value("Light Mes Settings", "enable_job_card_multi_tracking_number")
         .then(r =>{
             if (r && r===1){
                 var df = {

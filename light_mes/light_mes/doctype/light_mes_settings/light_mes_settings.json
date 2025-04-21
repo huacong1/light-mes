@@ -5,8 +5,9 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "enable_tracking_number",
-  "enable_workstation_employee_group_link",
+  "enable_job_card_multi_tracking_number",
+  "work_order_is_tracking_number",
+  "skip_job_card_start",
   "enable_item_attribute_value_field",
   "column_break_tpnb",
   "enable_meter_per_roll",
@@ -29,20 +30,7 @@
   },
   {
    "default": "0",
-   "description": "Enable tracking multiple tracking numbers in one job card",
-   "fieldname": "enable_tracking_number",
-   "fieldtype": "Check",
-   "label": "Enable Tracking Number"
-  },
-  {
-   "default": "0",
-   "fieldname": "enable_workstation_employee_group_link",
-   "fieldtype": "Check",
-   "label": "Enable Workstation Employee Group Link"
-  },
-  {
-   "default": "0",
-   "depends_on": "eval:doc.enable_tracking_number",
+   "depends_on": "eval:doc.enable_job_card_multi_tracking_number",
    "fieldname": "enable_meter_per_roll",
    "fieldtype": "Check",
    "label": "Enable Meter Per Roll"
@@ -78,13 +66,33 @@
    "fieldname": "enable_time_in_mins",
    "fieldtype": "Check",
    "label": "Enable time_in_mins"
+  },
+  {
+   "default": "0",
+   "description": "Enable tracking multiple tracking numbers in one job card",
+   "fieldname": "enable_job_card_multi_tracking_number",
+   "fieldtype": "Check",
+   "label": "Enable Job Card Multi Tracking Number"
+  },
+  {
+   "default": "0",
+   "fieldname": "work_order_is_tracking_number",
+   "fieldtype": "Check",
+   "label": "Work Order Is Tracking Number"
+  },
+  {
+   "default": "0",
+   "description": "Scan one time save and submit job card",
+   "fieldname": "skip_job_card_start",
+   "fieldtype": "Check",
+   "label": "Skip Job Card Start"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-04-02 22:59:48.720387",
- "modified_by": "Administrator",
+ "modified": "2025-04-21 22:56:20.970838",
+ "modified_by": "fisher@abc.com",
  "module": "Light Mes",
  "name": "Light Mes Settings",
  "owner": "Administrator",

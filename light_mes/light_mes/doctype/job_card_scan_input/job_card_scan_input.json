@@ -12,6 +12,7 @@
   "employee",
   "employees",
   "job_card",
+  "status",
   "column_break_4",
   "operation",
   "tracking_type",
@@ -243,13 +244,20 @@
    "fieldtype": "Int",
    "label": "Tracking Qty",
    "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Status",
+   "read_only": 1
   }
  ],
  "hide_toolbar": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-04-02 10:49:54.662018",
- "modified_by": "Administrator",
+ "modified": "2025-04-17 11:30:16.855305",
+ "modified_by": "fisher@abc.com",
  "module": "Light Mes",
  "name": "Job Card Scan Input",
  "owner": "Administrator",
@@ -276,6 +284,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],

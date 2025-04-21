@@ -15,6 +15,35 @@
   {
    "hidden": 0,
    "is_query_report": 0,
+   "label": "\u8bbe\u7f6e",
+   "link_count": 2,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u8f7bMes\u8bbe\u7f6e",
+   "link_count": 0,
+   "link_to": "Light Mes Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "User Employee Group",
+   "link_count": 0,
+   "link_to": "User Employee Group",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
    "label": "\u4ea4\u6613",
    "link_count": 4,
    "link_type": "DocType",
@@ -34,7 +63,7 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Initial Work Order",
+   "label": "\u5f00\u6599\u5de5\u5355",
    "link_count": 0,
    "link_to": "Initial Work Order",
    "link_type": "DocType",
@@ -44,7 +73,7 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "\u5de5\u5e8f\u5361",
+   "label": "Job Card",
    "link_count": 0,
    "link_to": "Job Card",
    "link_type": "DocType",
@@ -103,7 +132,7 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "\u8ffd\u8e2a\u53f7",
+   "label": "Tracking Number",
    "link_count": 0,
    "link_to": "Tracking Number",
    "link_type": "DocType",
@@ -129,38 +158,9 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "\u8bbe\u7f6e",
-   "link_count": 2,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "\u8f7bMes\u8bbe\u7f6e",
-   "link_count": 0,
-   "link_to": "Light Mes Settings",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "User Employee Group",
-   "link_count": 0,
-   "link_to": "User Employee Group",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
   }
  ],
- "modified": "2025-04-14 17:21:50.827159",
+ "modified": "2025-04-17 08:42:28.953509",
  "modified_by": "fisher@abc.com",
  "module": "Light Mes",
  "name": "Light MES",

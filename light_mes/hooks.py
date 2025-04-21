@@ -37,9 +37,7 @@ doc_events = {
  		"validate": "light_mes.doc_events.item_validate"
 	},
     "Job Card": {
-	    "before_validate": "light_mes.doc_events.job_card_before_insert",
-		"before_insert": "light_mes.doc_events.job_card_before_insert",
-        "validate": "light_mes.doc_events.job_card_validate",	
+        "on_update": "light_mes.doc_events.create_remaining_qty_job_card",	
 	},
     "Operation": {
 		"validate": "light_mes.doc_events.sync_employees_user_permission",		
@@ -56,6 +54,7 @@ doc_events = {
     },
     "Work Order": {
 		"validate": "light_mes.doc_events.work_order_validate",
+        "on_submit": "light_mes.doc_events.work_order_on_submit",
 	},
     "Workstation": {
 		"validate": "light_mes.doc_events.sync_employees_user_permission",		

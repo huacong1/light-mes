@@ -4,7 +4,10 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.utils import flt, now
+from light_mes.api import get_cached_value
 from frappe.query_builder import Order
+from pypika.terms import Bracket
 
 
 class JobCardScanInput(Document):
@@ -18,14 +21,13 @@ class JobCardScanInput(Document):
 			"""
 			返回下个工序的出错消息，正常就不返回出错消息
 			"""
-			operations = self.get_tracking_number_next_operations(tracking_number)
-			if not operations:
-				return _("Tracking number not ready for this operation")
-			elif self.operation and operations[0] != self.operation:
-				return _("Operation {0} mismatch").format(operations[0])
-			elif not self.operation:
-				self.operation = operations[0]
-		
+			my_open_job_cards, open_job_cards = self.get_tracking_number_open_job_cards(tracking_number)
+			if not my_open_job_cards:
+				if open_job_cards:
+					return _("Tracking number not ready for this operation")
+				elif not open_job_cards:
+					return _("Tracking number is completed")								
+			
 		dt_tracking_number = frappe.qb.DocType("Tracking Number")
 		dt_work_order = frappe.qb.DocType("Work Order")
 		
@@ -39,7 +41,7 @@ class JobCardScanInput(Document):
 			dt_work_order.status
 		)
 		
-		valid_work_order_status = ["Submitted","Not Started","In Process"]
+		valid_work_order_status = ["Submitted", "Not Started", "In Process"]
 
 		tracking_number = self.tracking_number
 		input_length = len(tracking_number)
@@ -148,130 +150,158 @@ class JobCardScanInput(Document):
 			return operations
 
 	@frappe.whitelist()
-	def get_tracking_number_next_operations(self, tracking_number):
+	def get_tracking_number_open_job_cards(self, tracking_number):
 		"""
-		返回追踪号子表中的追踪号下一个或多个待完成工序
+		为跟踪单号匹配本人及整个跟踪号待报工生产任务单清单
 		"""
+
 		jc = frappe.qb.DocType("Job Card")
+		jctl = frappe.qb.DocType("Job Card Time Log")
 		jd = frappe.qb.DocType("Tracking Detail")
-		if self.work_order:
-			# 本追踪号上一个已报工工序顺序号						
-			last_operation = frappe.qb.from_(jc
-			).left_join(jd
-			).on(jc.name == jd.parent
-			).select(jc.operation, jc.sequence_id, jc.operation_id
-			).where(
-				(
-					(jc.tracking_number == tracking_number) | 
-					(jd.tracking_number == tracking_number)
-				) & (jc.work_order == self.work_order) &
-				(jc.docstatus < 2)
-			).orderby(jc.sequence_id, order=Order.desc
-			).limit(1
-			).run(as_dict = 1)
-			if last_operation:
-				last_sequence_id = last_operation[0].sequence_id
-				last_operation_id = last_operation[0].operation_id
-			else:
-				last_sequence_id = 0
-				last_operation_id = ""
+		
+		# 本追踪号上一个已报工工序顺序号						
+		existing_job_cards = frappe.qb.from_(jc
+		).left_join(jd
+		).on(jc.name == jd.parent
+		).left_join(jctl
+		).on(
+			(jc.name == jctl.parent) &
+			(jctl.employee == self.employee) &
+			(jctl.parentfield == "employee")
+		).select(
+			jc.name.as_("job_card"),
+			jc.tracking_number,
+			jd.tracking_number.as_('detail_tracking_number'), 
+			jctl.employee,
+			jc.operation,
+			jc.sequence_id,
+			jc.operation_id,
+			jc.for_quantity,
+			jc.total_completed_qty,
+			jc.status
+		).where(
+			(
+				Bracket((jc.tracking_number == tracking_number) | 
+				(jd.tracking_number == tracking_number))
+			) & (jc.work_order == self.work_order) &
+			(jc.docstatus < 2)
+		).orderby(jc.sequence_id		#, order=Order.desc 不用倒序，用默认升序即可
+		).run(as_dict = 1)
 
-			if not self.work_order_doc:
-				self.work_order_doc = frappe.get_doc("Work Order", self.work_order)
+		my_allowed_operations = frappe.get_list("Operation", 
+			filters = {"name": ("in", {r.operation for r in existing_job_cards})},
+			pluck="name"
+		)
+		my_operations = [self.operation] if self.operation else my_allowed_operations
+		
+		def get_open_job_cards():
+			for row in existing_job_cards:
+				if row.status in ["Open", "Work In Progress", "On Hold", "Material Transferred"]:
+					open_job_cards.append(row)
+					if row.operation in my_operations and (row.employee == self.employee or not row.employee):
+						my_open_job_cards.append(row)
+		
+		my_open_job_cards, open_job_cards = [], []
+		get_open_job_cards()
+		# 如果当前用户的第一个默认可报工的工序匹配不到可报工的生产任务单，匹配其它可报工的工序
+		if not my_open_job_cards and self.operation and my_allowed_operations != [self.operation]:
+			my_operations = [d for d in my_allowed_operations if d != self.operation]
+			get_open_job_cards()
 
-			self.conversion_factor = self.work_order_doc.get("meter_per_roll") or self.conversion_factor
-			operations = [] 
-			
-			# 获取上个工序本追踪号可用于本工序报工的总良品数
-			if last_operation and not self.enable_tracking_detail:
-				last_completed_qty = frappe.db.get_value("Job Card", 
-					{
-						"sequence_id": last_operation[0].sequence_id,
-						"operation": last_operation[0].operation,
-						"tracking_number": tracking_number,
-						"work_order": self.work_order,
-						"docstatus": ("<", 2)
-					},
-					"sum(total_completed_qty)"
-				)
-			else:
-				last_completed_qty = 0
+		if my_open_job_cards:
+			job_card_data = my_open_job_cards[0]
+							
+			self.update(job_card_data)
+			# 待办 本工序良品数	= 上工序顺序 按工序小计最小良品数 - 本工序已报工良品数+不良品数
+			pending_complete_qty = self.get_last_operation_completed_qty(job_card_data, existing_job_cards)
+			if pending_complete_qty:
+				self.total_completed_qty = pending_complete_qty			
+			self.total_completed_qty = self.total_completed_qty or self.for_quantity
+			self.update(frappe.db.get_value("Operation", job_card_data.operation, 
+				["name as opertion", "dynamic_fields", "tracking_type", "enable_tracking_detail"],
+				as_dict=1
+			))
 
-			authorized_operations = frappe.get_list("Operation", 
-				filters = {"name": ("in", [r.operation for r in self.work_order_doc.operations])},
-				pluck="name"
-			)
-			# 是否要按sequence_id 先排序？
-			next_valid_sequence_id = None
-			next_sequence_id = 0
-			for row in self.work_order_doc.operations:
-				if row.sequence_id and row.sequence_id > last_sequence_id:
-					next_sequence_id = row.sequence_id					
-					break
+		return (my_open_job_cards, open_job_cards)
 
-			for row in self.work_order_doc.operations:				
-				if not next_valid_sequence_id:
-					if (
-						row.name != last_operation_id and
-						row.sequence_id and row.sequence_id >= last_sequence_id and 
-						row.sequence_id <= next_sequence_id and
-						row.operation in authorized_operations
-					):
-						operations.append(row.operation)
-						next_valid_sequence_id = row.sequence_id
-						operation_data = frappe.db.get_value("Operation", row.operation, 
-							["name as opertion", "dynamic_fields", "tracking_type", "enable_tracking_detail"],
-							as_dict=1
-						)
-						self.update(operation_data)
-						job_card_data = frappe.db.get_value("Job Card", {
-							"operation_id": row.name,
-							"docstatus": 0
-						},
-						["name as job_card", "for_quantity", "total_completed_qty"], as_dict = 1)
-						if job_card_data:
-							self.update(job_card_data)
-						if last_completed_qty:
-							self.for_quantity = last_completed_qty
-							self.total_completed_qty = last_completed_qty										
+	def get_last_operation_completed_qty(self, cur_job_card, existing_job_cards):
+		"""
+		获取上个工序顺序的已确认良品数为本工序默认报工数
+		"""
+		cur_sequence_id = cur_job_card.sequence_id
+		cur_operation = cur_job_card.operation
+		cur_operation_confirmed_qty = 0
+		last_sequence_id = None
+		last_operation_completed_qty_map = {}
+		for row in reversed(existing_job_cards):
+			if not last_sequence_id:
+				if row.sequence_id > cur_sequence_id:
+					continue
+				elif row.sequence_id == cur_sequence_id:
+					if row.job_card != cur_job_card.job_card and row.operation == cur_operation:
+						cur_operation_confirmed_qty += flt(row.total_completed_qty) + flt(row.defect_qty)
 				else:
-					if row.sequence_id == next_valid_sequence_id:
-						operations.append(row.operation)
-					elif row.sequence_id > next_valid_sequence_id:
-						break
-			return operations
+					last_sequence_id = row.sequence_id
+		
+			if last_sequence_id:
+				if row.sequence_id == last_sequence_id:
+					last_operation_completed_qty_map.setdefault(row.operation, 0)
+					last_operation_completed_qty_map[row.operation] += row.total_completed_qty
+				elif row.sequence_id < last_sequence_id:
+					break
+		min_qty = min(last_operation_completed_qty_map.values()) if last_operation_completed_qty_map else 0
+
+		return min_qty - cur_operation_confirmed_qty if min_qty else 0
+
 
 	@frappe.whitelist()
-	def update_job_card(self):
+	def update_job_card(self):		
 		job_card_doc = frappe.get_doc("Job Card", self.job_card)
+		
 		if self.workstation:
-			job_card_doc.update({
-				"workstation": self.workstation,
-			})
-		job_card_doc.time_logs=[]
-		job_card_doc.employee = []
+			job_card_doc.workstation = self.workstation
+		
+		to_finish_job_card = False
+		if job_card_doc.status == "Open":
+			job_card_doc.time_logs = []
+			time_logs_dict = {"from_time": now()}
+			# 优先分组报工
+			if self.employees:
+				job_card_doc.employee = []
+				for row in self.employees:
+					job_card_doc.append("employee", {"employee": row.employee})	
+			elif self.employee:
+				time_logs_dict['employee'] = self.employee			
+			job_card_doc.append("time_logs", time_logs_dict)			
+			if get_cached_value("skip_job_card_start"):
+				to_finish_job_card = True
+			else:
+				job_card_doc.save(ignore_permissions=True)
+		elif job_card_doc.status in ["Work In Progress", "On Hold", "Material Transferred"]:
+			to_finish_job_card = True
 
-		if self.enable_tracking_detail:
-			job_card_doc.tracking_details = []
-			for row in self.tracking_details:
-				job_card_doc.append("tracking_details", row)
-		else:
-			job_card_doc.tracking_number = self.tracking_number
+		if to_finish_job_card:
+			if not job_card_doc.time_logs:
+				job_card_doc.append("time_logs", {"completed_qty": self.total_completed_qty})		
+			job_card_doc.time_logs[0].update(
+				{
+					"to_time": now(),
+					"completed_qty": self.total_completed_qty
+				}
+			)
+			if self.enable_tracking_detail:
+				job_card_doc.tracking_details = []
+				for row in self.tracking_details:
+					job_card_doc.append("tracking_details", row)
+				job_card_doc.service_price_base_qty = self.tracking_qty	
+			else:
+				job_card_doc.tracking_number = self.tracking_number
+			
+			job_card_doc.for_quantity = flt(self.total_completed_qty) + flt(self.defect_qty)
+			job_card_doc.save(ignore_permissions=True)
 
-		# 优先分组报工
-		if self.employees:
-			for row in self.employees:
-				job_card_doc.append("employee", {"employee": row.employee})	
-		elif self.employee:
-			job_card_doc.append("employee", {"employee": self.employee})
-		job_card_doc.append("time_logs", {"completed_qty": self.total_completed_qty})
-		job_card_doc.for_quantity = self.total_completed_qty
-		if self.enable_tracking_detail:
-			job_card_doc.service_price_base_qty = self.tracking_qty
-		job_card_doc.save()
-		if job_card_doc.has_permission("submit"):
-			job_card_doc.submit()
-
+			if job_card_doc.has_permission("submit"):
+				job_card_doc.submit()
 
 @frappe.whitelist()
 def get_tracking_numbers(work_order, operation):

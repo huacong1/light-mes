@@ -98,11 +98,11 @@ Please select a supplier first.,请先选择供应商
 "Added Subcontracting Fee of {0} for Work Order {1}",已添加工单 {1} 的委外加工费 {0}
 "Default Subcontract Processing Fee Account not set for company {0}. Subcontracting fee will not be added.",公司 {0} 未设置默认委外加工费科目。委外加工费将不会被添加。
 "The Process Loss Qty has been set to the remaining available loss qty ({0})",制程损耗数量已设置为剩余可用损耗数量 ({0})
-Enable Tracking Number,工序卡启用追踪号明细
-Tracking Number,追踪号
-Tracking Detail,追踪明细
-Tracking Details,追踪明细
-Enable tracking multiple tracking numbers in one job card,启用在工序卡添加含多个追踪号的子表
+Enable Job Card Multi Tracking Number,允许生产任务单多个跟踪单号
+Tracking Number,跟踪单号
+Tracking Detail,跟踪单明细
+Tracking Details,跟踪单明细
+Enable tracking multiple tracking numbers in one job card,启用在生产任务单添加含多个跟踪单号的子表
 Defect Code,不良项
 Defects,不良项
 Assigned Employee,分派的员工
@@ -113,49 +113,49 @@ Rate Type,计价方式
 control how to calculate labor cost,控制人工委外成本计算方式
 By Hour,计时
 By Qty,计件
-Scan Tracking Number,扫追踪号
-Fetch Tracking Numbers,获取追踪号
-Fetch tracking number ready for this operation,获取本工序可报工追踪号
+Scan Tracking Number,扫跟踪单号
+Fetch Tracking Numbers,获取跟踪单号
+Fetch tracking number ready for this operation,获取本工序可报工跟踪单号
 Job Card Scan Input,扫码报工
-Select Tracking Numbers,选择追踪号
+Select Tracking Numbers,选择跟踪单号
 Operation {0} not in work order {1},工序 {0} 不是工单 {1} 的有效工序
-"Operation {0} in work order {1} is first operation, please go to job card directly",工序 {0} 是工单 {1} 产生追踪号的首道工序，请直接到工序卡报工
-Add Tracking Numbers,添加追踪号
+"Operation {0} in work order {1} is first operation, please go to job card directly",工序 {0} 是工单 {1} 产生跟踪单号的首道工序，请直接到生产任务单报工
+Add Tracking Numbers,添加跟踪单号
 Good Pieces Qty,良品数
 Update Job Card,确认报工
 Updating Job Card ...,确认报工...
-tracking number {0} is not valid,追踪号 {0} 不存在
+tracking number {0} is not valid,跟踪单号 {0} 不存在
 Operation {0} mismatch,工序 {0} 不匹配
 Scanned OK,扫码成功
 Duplicate Scan,重复扫码！
 Updated Job Card OK,报工数据已保存
 Enable Workstation Employee Group Link,启用工站与员工组关联
-Tracking Numbers,追踪号
-New Tracking Number,生成追踪号
-New Combined Tracking Number,生成合并追踪号
-Tracking Number Processing Type,追踪号处理类型
-Tracking number processing type to control whether to create or scan tracking number in job card,控制在工序卡中是创建追踪号还是扫码的追踪号处理方式
-Parent Tracking Number,上层追踪号(大卷)
-Is Parent Tracking Number,是上层追踪号
-Create Tracking Numbers,创建追踪号
-Print Tracking Numbers,打印追踪号
+Tracking Numbers,跟踪单号
+New Tracking Number,生成跟踪单号
+New Combined Tracking Number,生成合并跟踪单号
+Tracking Number Processing Type,跟踪单号处理类型
+Tracking number processing type to control whether to create or scan tracking number in job card,控制在生产任务单中是创建跟踪单号还是扫码的跟踪单号处理方式
+Parent Tracking Number,上层跟踪单号(大卷)
+Is Parent Tracking Number,是上层跟踪单号
+Create Tracking Numbers,创建跟踪单号
+Print Tracking Numbers,打印跟踪单号
 Combine ID,合并序号
-Created combined tracking numbers OK,创建合并追踪号成功
-Created tracking numbers OK,创建追踪号成功
+Created combined tracking numbers OK,创建合并跟踪单号成功
+Created tracking numbers OK,创建跟踪单号成功
 Wrong Work order {0}, 工单号 {0} 不匹配
 Scan Failed,扫码出错了
 Meter Per Roll,每卷米数
 Enable Meter Per Roll,启用每卷米数
-Tracking Qty,追踪数量（卷数）
+Tracking Qty,跟踪单数量（卷数）
 Job Card By Employees,按小组报工
 Item Custom Field,物料自定义字段
 Enable Item Attribute Value Field,启用属性值同步到物料主数据自定义字段
 copy item attribute value to the linked item custom field,复制多规格物料属性值到绑定的物料自定义字段
 Enable Auto Consumption,启用工单发料即耗用
 When issue to work order generate consumption automatically,工单发料自动生成工单耗用
-Tracking number {0} not exist, 无效追踪号 {0}
-Input tracking number length need to be at least 6,输入的追踪号长度最少5位
-Tracking Number Barcode,追踪号条码
+Tracking number {0} not exist, 无效跟踪单号 {0}
+Input tracking number length need to be at least 6,输入的跟踪单号长度最少5位
+Tracking Number Barcode,跟踪单号条码
 Operation Price Strategy,工序取价策略
 Price Doctype,价格单据类型
 Product Operation Price,产品工序价格
@@ -166,23 +166,23 @@ Actual Labour Cost,实际人工成本
 Assign employee by assigned shift type,仅分派当前班次的员工，需维护班次上下班时间，分派员工班次
 Has Shift Type,有白晚班
 Enable Spec Product Type,启用规格与产品类型字段
-"Add custom fields spec and product type to item, bom, work order and job card",在物料，物料清单，生产工单，工序卡添加规格与产品类型自定义字段
+"Add custom fields spec and product type to item, bom, work order and job card",在物料，物料清单，生产工单，生产任务单添加规格与产品类型自定义字段
 Product Type,产品类型
 Work Order not found,未找到关联的生产工单
 Update Price,更新单价
 Updating price...,正在更新单价
-Please select at least one Job Card,请至少选择一张工序卡
-Are you sure you want to update prices for selected Job Cards?,确定要更新所选工序卡的单价吗？
+Please select at least one Job Card,请至少选择一张生产任务单
+Are you sure you want to update prices for selected Job Cards?,确定要更新所选生产任务单的单价吗？
 Update Prices,更新单价
 Updating prices...,正在批量更新单价...
-{0} job cards have been updated,已更新 {0} 个工序卡的单价
-No job cards need to be updated,所选工序卡无需更新单价
+{0} job cards have been updated,已更新 {0} 个生产任务单的单价
+No job cards need to be updated,所选生产任务单无需更新单价
 Initial Work Order,开料工单
 Create Material Transfer,领料
 Create Return Material Transfer,退料
-Print Tracking Number,打印追踪号
-Enable Tracking Detail,启用工序卡多追踪号
-Keep tracking number in tracking detail child table in job card,允许一个工序卡多个追踪号，即追踪号保存在工序卡追踪明细子表
+Print Tracking Number,打印跟踪单号
+Enable Tracking Detail,启用生产任务单多跟踪单号
+Keep tracking number in tracking detail child table in job card,允许一个生产任务单多个跟踪单号，即跟踪单号保存在生产任务单追踪单明细子表
 Label Qty,标签张数
 Service Price Base Qty,计价基数
 Model Number,款式编号
@@ -190,10 +190,14 @@ Model Number,款式编号
 Light Mes Costing,成本信息
 Labour Cost,人工成本
 Subcontracting Cost,委外成本
-Tracking number not ready for this operation,追踪号在本工序还不可报工
-Updated Job Card Service Price OK,工序卡单价更新成功
+Tracking number not ready for this operation,跟踪单号在本工序还不可报工
+Updated Job Card Service Price OK,生产任务单单价更新成功
 Employee Production Wage,员工生产工资报表
-Enable time_in_mins,允许工序卡中实际工时可编辑
-Allow input time_in_mins in time log,允许工序卡中可手工直接输入工时
+Enable time_in_mins,允许生产任务单中实际工时可编辑
+Allow input time_in_mins in time log,允许生产任务单中可手工直接输入工时
 User Employee Group,用户员工组
-Please maintain tracking numbers before submit,提交前请先维护(生成)追踪号明细
+Please maintain tracking numbers before submit,提交前请先维护(生成)跟踪单号明细
+Work Order Is Tracking Number,生产跟踪单号就是生产工单号
+Tracking number is completed,跟踪单号已完成
+Skip Job Card Start,一次扫码报工(无需第一次扫码点开始)
+Scan one time save and submit job card,第一次扫码直接确认数量（不采集实际开始、结束时间和实际工时）

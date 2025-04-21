@@ -8,7 +8,7 @@ from frappe.custom.doctype.property_setter.property_setter import (
 	make_property_setter, delete_property_setter)
 
 custom_fields = {
-	'enable_tracking_number': [
+	'enable_job_card_multi_tracking_number': [
 		{
 			"doctype": "Custom Field",
 			"dt": "Job Card",
@@ -26,7 +26,7 @@ custom_fields = {
 			"fieldtype": "Data",
 			"options": "Barcode",
 			"insert_after": "tracking_section",
-			"label": "Scan Tracking Number",
+			"label": "Tracking Number",
 			"modified": "2025-03-20 22:12:02.049024",
 			"name": "Job Card-tracking_number"
 		},
@@ -55,19 +55,6 @@ custom_fields = {
 			"label": "Meter Per Roll",
 			"modified": "2025-03-15 22:12:02.049024",
 			"name": "Work Order-meter_per_roll"
-		}
-	],	
-	"enable_workstation_employee_group_link":[
-		{
-			"doctype": "Custom Field",
-			"dt": "Employee Group",
-			"fieldname": "workstation",
-			"fieldtype": "Link",
-			"options": "Workstation",
-			"insert_after": "employee_group_name",
-			"label": "Workstation",
-			"modified": "2025-03-11 22:15:02.049023",
-			"name": "Employee Group-workstation"
 		}
 	],
 	"enable_item_attribute_value_field": [
@@ -180,7 +167,8 @@ custom_fields = {
 			"name": "Job Card-product_type"
 		},							
 	],
-	"enable_time_in_mins":[]
+	"enable_time_in_mins": [],
+	"work_order_is_tracking_number": []
 }
 
 
