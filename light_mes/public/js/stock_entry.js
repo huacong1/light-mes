@@ -2,7 +2,7 @@ frappe.ui.form.on('Stock Entry Detail', {
     qty(frm, cdt, cdn) {
 		let child = locals[cdt][cdn];
 		if (
-			child.s_warehouse && child.batch_no && child.barcode &&
+			child.s_warehouse && child.batch_no &&
 			child.old_qty && (child.qty - child.old_qty) === 1
 		){
 		   child.qty = child.qty - 1;      // 不触发字段事件，避免递归

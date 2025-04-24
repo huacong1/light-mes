@@ -26,16 +26,19 @@ class InitialWorkOrder(Document):
 		# )
 		if self.work_orders and (not before_save or before_save.get(key) != self.get(key)):
 			woi = frappe.qb.DocType("Work Order Item")
+			item = frappe.qb.DocType("Item")
 			data = frappe.qb.from_(woi
+			).join(item
+			).on(woi.item_code == item.name
 			).select(
 				woi.item_code,
 				woi.item_name,
-				woi.stock_uom,
+				item.stock_uom,
 				Sum(woi.required_qty).as_("qty")
 			).where(
 				woi.parent.isin({r.work_order for r in self.work_orders}) 
 			).groupby(
-				woi.item_code, woi.stock_uom, woi.item_name
+				woi.item_code, item.stock_uom, woi.item_name
 			).run(as_dict=1)
 			self.required_items = []
 			for d in data:
@@ -120,11 +123,12 @@ def create_stock_entry(docname, purpose, is_return=0):
 	}) 
 	stock_entry.set_stock_entry_type()
 	for row in doc.required_items:		
+		stock_uom = row.stock_uom
 		stock_entry.append("items", {
 			"item_code": row.item_code,
 			"item_name": row.item_name,
-			"uom": row.stock_uom,
-			"stock_uom": row.stock_uom,
+			"uom": stock_uom,
+			"stock_uom": stock_uom,
 			"conversion_factor": 1,
 			"s_warehouse": from_warehouse,
 			"t_warehouse": to_warehouse,
