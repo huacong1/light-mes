@@ -214,7 +214,7 @@ class CustomWorkOrder(WorkOrder):
 
     def prepare_data_for_job_card(self, row, index, plan_days, enable_capacity_planning):
         """重写准备加工单数据的方法"""
-        self.set_operation_start_end_time(index, row)
+        self.set_operation_start_end_time(row, index)
 
         job_card_doc = create_job_card(
             self, row, auto_create=True, enable_capacity_planning=enable_capacity_planning

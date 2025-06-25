@@ -83,7 +83,7 @@ Make Return,创建退货单
 Row #{0}: Original Wip Transfer Item is required for return,第{0}行：退货需要指定原始在制品移转明细
 Row #{0}: Return quantity ({1}) cannot exceed returnable quantity ({2}),第{0}行：退货数量({1})不能超过可退货数量({2})
 Row #{0}: Return scrap quantity ({1}) cannot exceed returnable scrap quantity ({2}),第{0}行：废品退货数量({1})不能超过可退废品数量({2})
-Return Against,退货对应单据
+Return Against,源单
 Row #{0}: Scrap quantity cannot be returned,第{0}行：废品数量不能退货
 Sent Returned Qty,发出已退货数量
 Received Returned Qty,收到已退货数量
