@@ -13,30 +13,14 @@ def execute(filters=None):
         filters = {}
 
     columns = get_columns(filters)
-    # 获取表头多个员工（分组报工）与每个员工在实际工时记录上两种情况的数据
-    data = get_data(filters)
-    data.extend(get_data(filters, employee_job_card_level = True))       
+    # 员工在表头（多个员工分组报工）
+    data_employee_in_header = get_data(filters)
+    # 员工在实际工时记录上
+    data_employee_in_timelog = get_data(filters, employee_job_card_level = True)
+    data = data_employee_in_header + data_employee_in_timelog      
     data = sorted(data, key=lambda r: (r['period'], r['workstation']))
     summary_level = filters.get('summary_level')
     data = summarize(summary_level, data)
-    # report_summary = [
-    #     {
-    #         "value": frappe.utils.rounded(sum(d.wo_qty for d in data)),
-    #         "label": _("Total Work Order Qty"),
-    #         "datatype": "Int",
-    #     },
-    #     {
-    #         "value": frappe.utils.rounded(sum(d.length for d in data)),
-    #         "label": _("Total Component Length(M)"),
-    #         "datatype": "Int",
-    #     },
-    #     {
-    #         "value": frappe.utils.rounded(sum(d.weight or 0 for d in data)),
-    #         "label": _("Total Weight(KG)"),
-    #         "datatype": "Int",
-    #     }
-    # ]
-    # chart = get_chart(data)
     ## 最后将以述各种准备好的数据作为data变量返回data = columns, results, message, chart, report_summary
     return columns, data, '', None, None
 
@@ -99,7 +83,8 @@ def summarize(summary_level, data):
                 row = copy.deepcopy(d)
                 row.period = period
             elif row.qty and d.qty:
-                row.qty += d.qty                
+                row.qty += d.qty
+                row.amount += d.amount                
         if row: result.append(row)
         data = result
     return data    
@@ -133,9 +118,14 @@ def get_columns(filters):
             "fieldtype": "Link",
             "width": 140,
         },
-        {"label": _("Qty"), "fieldname": "qty", "fieldtype": "Int", "width": 140},
         {
-            "label": _("Service Price"),            
+            "label": _("Qty"), 
+            "fieldname": "qty", 
+            "fieldtype": "Int", 
+            "width": 140
+        },
+        {
+            "label": _("Rate"),
             "fieldname": "service_price",
             "fieldtype": "Float",            
             "width": 80,
@@ -185,11 +175,11 @@ def get_data(filters, employee_job_card_level = False):
             ).on((jstl.parent == jc.name) & (jstl.parentfield == 'time_logs')
             ).join(emp
             ).on(jstl.employee == emp.name)
-    workstation = filters.workstation
-    if workstation:
-        query = query.where(jc.workstation ==workstation)
+    workstations = filters.workstations
+    if workstations:
+        query = query.where(jc.workstation.isin(workstations))
     if filters.operation:
-        query = query.where(jc.workstation==filters.operation)
+        query = query.where(jc.operation==filters.operation)
     employees = [filters.employee] if filters.employee else get_allowed_employees()
     query = query.where(emp.name.isin(employees))
     

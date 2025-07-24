@@ -33,7 +33,7 @@ frappe.query_reports["Employee Production Wage"] = {
 			fieldtype: "Date"
 		},
 		{
-			fieldname:"workstation",
+			fieldname:"workstations",
 			label: __("Workstation"),
             fieldtype: "MultiSelectList",
 			get_data: function(txt) {
