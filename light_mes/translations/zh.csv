@@ -201,3 +201,5 @@ Work Order Is Tracking Number,生产跟踪单号就是生产工单号
 Tracking number is completed,跟踪单号已完成
 Skip Job Card Start,一次扫码报工(无需第一次扫码点开始)
 Scan one time save and submit job card,第一次扫码直接确认数量（不采集实际开始、结束时间和实际工时）
+Default Subcontract Processing Fee Account,默认委外加工费科目
+Default Subcontract Tax Account,默认委外税科目

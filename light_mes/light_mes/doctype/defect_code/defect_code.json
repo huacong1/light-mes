@@ -1,5 +1,6 @@
 {
  "actions": [],
+ "allow_import": 1,
  "allow_rename": 1,
  "autoname": "field:defect_code",
  "creation": "2025-03-12 13:13:34.855178",
@@ -16,10 +17,11 @@
    "unique": 1
   }
  ],
+ "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-03-12 14:10:59.903137",
- "modified_by": "Administrator",
+ "modified": "2026-01-11 23:08:37.496403",
+ "modified_by": "fisher@abc.com",
  "module": "Light Mes",
  "name": "Defect Code",
  "naming_rule": "By fieldname",
@@ -30,6 +32,7 @@
    "delete": 1,
    "email": 1,
    "export": 1,
+   "import": 1,
    "print": 1,
    "read": 1,
    "report": 1,
@@ -51,6 +54,7 @@
    "delete": 1,
    "email": 1,
    "export": 1,
+   "import": 1,
    "print": 1,
    "read": 1,
    "report": 1,
@@ -59,6 +63,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []
